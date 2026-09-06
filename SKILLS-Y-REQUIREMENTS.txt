@@ -1,0 +1,121 @@
+========================================================================
+BLOOMWATCH RD  —  SKILLS DE CLAUDE CODE + REQUIREMENTS DEL FRONTEND
+Instalado el 2026-09-06  |  Dispositivo: Windows 11 (Jhail)
+========================================================================
+
+Este archivo es el registro permanente de lo que quedó instalado en
+ESTE dispositivo (scope "user" = disponible en todos los proyectos) y
+la lista de librerías npm que el frontend del dashboard necesita.
+
+------------------------------------------------------------------------
+LISTA A — SKILLS / PLUGINS DE CLAUDE CODE   (ESTADO: INSTALADO)
+------------------------------------------------------------------------
+
+Todos se instalaron con la CLI `claude plugin`, scope user, y quedan
+activados de forma permanente. Se gestionan con `/plugin` dentro de
+Claude Code o con `claude plugin list` / `claude plugin uninstall`.
+
+MARKETPLACES AGREGADOS
+  anthropic-agent-skills   <- anthropics/skills            (oficial)
+  claude-plugins-official  <- anthropics/claude-plugins-official (ya estaba)
+  frontend-design-pro      <- claudekit/frontend-design-pro-demo
+  duyet-claude-plugins     <- duyet/claude-plugins
+  fullstack-dev-skills     <- STIFLEUR390/fullstack-dev-skills
+  szum-tech                <- JanSzewczyk/claude-plugins
+  impeccable               <- pbakaus/impeccable
+  ui-ux-pro-max-skill      <- nextlevelbuilder/ui-ux-pro-max-skill
+
+PLUGINS INSTALADOS (mapeo con tu lista original)
+
+ #  Pedido                     Plugin instalado                       Estado / nota
+ 1  frontend-design (Anthropic) frontend-design@claude-plugins-official  OK (ya estaba) + también
+                                                                        viene dentro de example-skills
+ 2  webapp-testing (Anthropic)  example-skills@anthropic-agent-skills    OK (skill webapp-testing
+                                                                        va incluida en ese bundle)
+ 3  theme-factory (Anthropic)   example-skills@anthropic-agent-skills    OK (skill theme-factory
+                                                                        incluida en el mismo bundle)
+ 4  web-artifacts-builder (Anth) example-skills@anthropic-agent-skills   OK (skill web-artifacts-builder
+                                                                        incluida en el mismo bundle)
+ 5  ui-ux-pro-max               ui-ux-pro-max@ui-ux-pro-max-skill        OK — NO por la fuente que
+                                                                        pasaste (SofDev007/claude_plugins
+                                                                        fue BLOQUEADA por Claude Code:
+                                                                        su marketplace.json usa un
+                                                                        nombre que suplanta a un
+                                                                        marketplace oficial de Anthropic).
+                                                                        Se usó la fuente oficial del
+                                                                        autor: nextlevelbuilder/
+                                                                        ui-ux-pro-max-skill.
+ 6  frontend-design-pro        frontend-design-pro@frontend-design-pro  OK
+ 7  frontend-design@duyet      frontend-design@duyet-claude-plugins     OK (shadcn/ui + Recharts)
+ 8  fullstack-dev-skills       design@fullstack-dev-skills              OK (design tokens / consistencia)
+    (design + frontend)        frontend@fullstack-dev-skills            OK (Nuxt UI / Vue / shadcn-vue —
+                                                                        ojo: enfoque Vue, no React)
+ 9  frontend-expert (JanSzewczyk) react@szum-tech                       OK — el repo no publica un plugin
+                                                                        llamado "frontend-expert"; el
+                                                                        equivalente es "react" (React 19 +
+                                                                        arquitectura de componentes).
+                                                                        También disponible si lo quieres:
+                                                                        `claude plugin install design@szum-tech`
+                                                                        (Tailwind v4 + CVA).
+10  impeccable                 impeccable@impeccable                    OK (1 skill + 23 comandos
+                                                                        /impeccable polish|audit|critique…)
+
+NOTA SOBRE EL BUNDLE example-skills
+  El marketplace anthropics/skills NO expone webapp-testing, theme-factory
+  y web-artifacts-builder como plugins sueltos: van empaquetados en el
+  plugin "example-skills". Instalándolo entran las 12 skills de ejemplo,
+  incluidas frontend-design, brand-guidelines, canvas-design y skill-creator.
+
+PARA VERIFICAR / DESINSTALAR
+  claude plugin list
+  claude plugin marketplace list
+  claude plugin uninstall <plugin>@<marketplace>
+  claude plugin marketplace remove <marketplace>
+
+------------------------------------------------------------------------
+LISTA B — LIBRERÍAS DEL FRONTEND   (ESTADO: NO INSTALADO — manifiesto)
+------------------------------------------------------------------------
+
+Estas NO se instalan "en el dispositivo": son dependencias de proyecto y
+viven en el package.json del frontend del dashboard. Todavía no hay un
+proyecto Vite creado en "new bloomwatch\" (solo está CLAUDE.MD), así que
+aquí queda el comando exacto para cuando se haga el scaffold.
+
+ #  Paquete                         Rol
+ 1  react react-dom + vite          Base del frontend, build rápido
+    @vitejs/plugin-react
+ 2  typescript @types/react         Tipado; evita errores en demo en vivo
+    @types/react-dom
+ 3  tailwindcss postcss autoprefixer Sistema de estilos utilitario
+ 4  shadcn/ui (CLI, no es dep)       Componentes accesibles (sidebar, card,
+                                     badge, drawer, tooltip)
+ 5  framer-motion                   Animaciones (entrada de alertas, cambios
+                                     de estado del SCADA)
+ 6  leaflet react-leaflet           Mapa interactivo
+    @types/leaflet
+ 7  chart.js react-chartjs-2        Historial, tendencias, gráficos de pastel
+ 8  lucide-react                    Iconografía consistente
+ 9  @tanstack/react-query           Fetching, caché y refresco periódico
+10  zustand                        Estado global ligero (zona, filtros)
+
+CREAR EL PROYECTO (una sola vez, dentro de "new bloomwatch\")
+  npm create vite@latest dashboard -- --template react-ts
+  cd dashboard
+
+DEPENDENCIAS DE RUNTIME
+  npm install react react-dom framer-motion leaflet react-leaflet \
+    chart.js react-chartjs-2 lucide-react @tanstack/react-query zustand
+
+DEPENDENCIAS DE DESARROLLO
+  npm install -D typescript @types/react @types/react-dom @types/leaflet \
+    tailwindcss postcss autoprefixer @vitejs/plugin-react vite
+
+TAILWIND + SHADCN/UI
+  npx tailwindcss init -p
+  npx shadcn@latest init
+  npx shadcn@latest add sidebar card badge drawer tooltip
+
+VERSIONES DE REFERENCIA (las que pediste)
+  React 18, Vite 5+, TypeScript 5+, Tailwind CSS 3+, Framer Motion 11+,
+  Leaflet 1.9+, Chart.js 4+, TanStack Query 5+, Zustand 4+.
+========================================================================

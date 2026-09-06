@@ -1,0 +1,23 @@
+# Bloom Watch RD 2.0 - backend runtime and test dependencies.
+# Install: python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
+
+# Web framework and server
+fastapi
+uvicorn[standard]
+
+# Configuration and domain models
+pydantic
+pydantic-settings
+
+# Data sources
+supabase
+httpx
+
+# Analysis and recommendation engine (used from Phase 4 onward)
+pandas
+numpy
+scikit-learn
+
+# Testing
+pytest
+pytest-asyncio
