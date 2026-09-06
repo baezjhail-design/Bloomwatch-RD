@@ -28,6 +28,16 @@ recomienda**. El sistema externo ejecuta el riego.
 ## Convenciones de código
 
 - Todo el código, los identificadores y los nombres de archivo en inglés.
+  - **Excepción — vocabulario de dominio.** Los modelos de dominio y sus campos
+    van en español: `Predio`, `Zona`, `LecturaRemota`, `EventoOperativo`,
+    `EstadoZona`, `Alerta`, `Recomendacion`, y campos como `humedad_suelo_pct`,
+    `factores_riesgo` o `requiere_confirmacion_humana`, incluidos los literales
+    (`"riego"`, `"fertilizacion"`, `"sistema_externo"`, `"optimo"`, …). El
+    negocio agroindustrial dominicano piensa y habla en esos términos y este
+    repo lo lee también gente de negocio. Todo lo demás —funciones, variables
+    locales, clases de infraestructura, parámetros, comentarios, docstrings y
+    nombres de archivo— en inglés. Parámetros de método que son parte del
+    contrato de dominio (`desde`, `hasta`, `zona_ids`) pueden ir en español.
 - Cada archivo abre con un comentario de cabecera que dice su propósito, sus
   entradas y sus salidas.
 - Sin código muerto y sin cosas guardadas "por si acaso".

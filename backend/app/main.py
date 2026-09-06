@@ -25,6 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from app.api.health import router as health_router  # noqa: E402
+from app.api.providers import router as providers_router  # noqa: E402
 from app.core.config import settings  # noqa: E402
 
 app = FastAPI(
@@ -47,6 +48,7 @@ app.add_middleware(
 )
 
 app.include_router(health_router)
+app.include_router(providers_router)
 
 # Serve the built frontend at "/" when it exists. Completed in Phase 8; harmless
 # to leave wired now because the mount only happens if the directory is present.

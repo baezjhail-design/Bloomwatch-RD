@@ -73,8 +73,9 @@ Ningún secreto vive en el código.
 
 ## Estado por fases
 
-- [x] **Fase 1** — Esqueleto del monorepo, FastAPI, health check, tests.
-- [ ] Fase 2 — Providers de datos e interfaces abstractas + Supabase.
+- [x] **Fase 0** — Esqueleto del monorepo, FastAPI, health check, tests.
+- [x] **Fase 1** — Modelo de dominio: modelos Pydantic, `schema.sql`, repositorios con modo DEMO en memoria.
+- [ ] **Fase 2** — Capa de providers: interfaces abstractas de las dos fuentes de datos + implementaciones demo + stubs de los proveedores reales.
 - [ ] Fase 3 — Simulador de ESP32.
 - [ ] Fase 4 — Motor de análisis y recomendación.
 - [ ] Fase 5 — API de dominio completa.
