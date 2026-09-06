@@ -17,6 +17,16 @@ node_modules/
 frontend/dist/
 frontend/.vite/
 
+# Impeccable design workflow — keep config, drop transient review/build artifacts
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/build/
+.impeccable/live/
+frontend/.impeccable/
+
+# Brainstorming visual companion (transient mockups)
+.superpowers/
+
 # OS / editor
 .DS_Store
 Thumbs.db

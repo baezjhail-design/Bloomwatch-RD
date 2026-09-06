@@ -1,0 +1,71 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/6766-1788714948/content/dashboard-hibrido.html"
+        ],
+        "createdAt": "2026-09-06T20:05:21.266Z",
+        "reason": "Claude decided: transient brainstorming mockup in the gitignored visual-companion dir, not shipped code; label sizing/density is deliberately shown for user review. Production WCAG AA contrast, >=14px body text, and no decorative glow go into the Phase 6 spec."
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/6766-1788714948/content/dashboard-hibrido.html"
+        ],
+        "createdAt": "2026-09-06T20:05:21.470Z",
+        "reason": "Claude decided: transient brainstorming mockup in the gitignored visual-companion dir, not shipped code; label sizing/density is deliberately shown for user review. Production WCAG AA contrast, >=14px body text, and no decorative glow go into the Phase 6 spec."
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/6766-1788714948/content/dashboard-hibrido.html"
+        ],
+        "createdAt": "2026-09-06T20:05:21.679Z",
+        "reason": "Claude decided: transient brainstorming mockup in the gitignored visual-companion dir, not shipped code; label sizing/density is deliberately shown for user review. Production WCAG AA contrast, >=14px body text, and no decorative glow go into the Phase 6 spec."
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/6766-1788714948/content/dashboard-hibrido.html"
+        ],
+        "createdAt": "2026-09-06T20:07:22.269Z",
+        "reason": "Claude decided: transient brainstorming mockup in the gitignored visual-companion dir, not shipped code; micro-label density is deliberately shown for user review. Production >=11px functional text / >=14px body / WCAG AA go into the Phase 6 spec."
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/6766-1788714948/content/dashboard-v2.html"
+        ],
+        "createdAt": "2026-09-06T20:21:31.653Z",
+        "reason": "Claude decided: transient brainstorming mockup in gitignored visual-companion dir; chart-axis and unit micro-labels run dense on purpose for the instrument aesthetic under review. Production bar (>=11px functional / >=14px body / WCAG AA) is written into the Phase 6 spec."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/6766-1788714948/content/dashboard-v2.html"
+        ],
+        "createdAt": "2026-09-06T20:40:43.618Z",
+        "reason": "Transient gitignored brainstorming mockup; production type scale and heading levels are defined in the Fase 6 spec, not this throwaway prototype."
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/6766-1788714948/content/dashboard-v2.html"
+        ],
+        "createdAt": "2026-09-06T20:40:43.831Z",
+        "reason": "Same: transient mockup, semantic heading hierarchy is a production concern handled in the spec."
+      }
+    ]
+  }
+}

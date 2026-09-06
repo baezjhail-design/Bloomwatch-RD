@@ -1,0 +1,242 @@
+/*
+ * Purpose: Global stylesheet and design-token layer for the Bloom Watch RD
+ *          dashboard. Encodes the settled "glass over blueprint" direction:
+ *          the Phase 6 "Híbrido técnico" base (light cool ground, faint
+ *          blueprint grid, Fira Sans / Fira Code, engineering corner
+ *          registration marks, solid green/amber/red status) with panel
+ *          surfaces rendered as translucent frosted glass over that grid.
+ * Inputs:  Tailwind v4 (imported here); Fira Sans / Fira Code from Google Fonts
+ *          (linked in index.html).
+ * Outputs: - CSS custom properties on :root consumed across the app.
+ *          - A @theme block exposing tokens as Tailwind utilities.
+ *          - Base element styles + the blueprint background + reduced-motion.
+ */
+
+@import 'tailwindcss';
+
+/* ---- design tokens -------------------------------------------------------- */
+:root {
+  /* type */
+  --font-sans: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Fira Code', 'SFMono-Regular', ui-monospace, Consolas, monospace;
+
+  /* ground + shell */
+  --app-bg: #e9edf1;
+  --shell-bg: #f3f6f8;
+  --sidebar-bg: rgba(251, 252, 253, 0.86);
+  --header-bg: rgba(251, 252, 253, 0.82);
+
+  /* glass panels — translucent, sit over the blueprint grid */
+  --panel: rgba(252, 253, 254, 0.62);
+  --panel-solid: #fbfcfd;
+  --panel-2: rgba(238, 242, 245, 0.7);
+  --panel-blur: 16px;
+  --panel-highlight: rgba(255, 255, 255, 0.75);
+
+  /* lines */
+  --hair: #d7dee4;
+  --hair-2: #c3ccd4;
+  --tick: rgba(90, 107, 122, 0.55); /* corner registration marks */
+
+  /* ink */
+  --ink: #1b2733;
+  --ink-2: #46545f; /* secondary text */
+  --ink-3: #5c6b76; /* labels */
+  --ink-4: #8a97a1; /* faint */
+
+  /* accent */
+  --accent: #2f5d86;
+  --accent-strong: #24486a;
+  --accent-soft: #dfeaf3;
+  --accent-ink: #ffffff;
+
+  /* status — always paired with a shape + label, never colour alone */
+  --ok: #1c7a43;
+  --ok-tint: #e3f1e8;
+  --ok-line: #b6ddc6;
+  --warn: #a35c07;
+  --warn-tint: #f8ebd6;
+  --warn-line: #e7c99e;
+  --crit: #b02a1f;
+  --crit-tint: #f8e1de;
+  --crit-line: #ecb3ac;
+
+  /* geometry + motion */
+  --radius: 10px;
+  --radius-sm: 7px;
+  --radius-xs: 4px;
+  --tick-len: 9px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --shadow-panel: 0 1px 2px rgba(20, 40, 60, 0.06), 0 8px 24px rgba(20, 40, 60, 0.06);
+  --shadow-pop: 0 12px 40px rgba(15, 30, 45, 0.18);
+
+  color-scheme: light;
+}
+
+/* Expose the tokens to Tailwind as utilities (bg-panel, text-ink-2, …). */
+@theme {
+  --font-sans: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Fira Code', 'SFMono-Regular', ui-monospace, Consolas, monospace;
+
+  --color-app: #e9edf1;
+  --color-shell: #f3f6f8;
+  --color-panel: rgba(252, 253, 254, 0.62);
+  --color-panel-solid: #fbfcfd;
+  --color-panel-2: rgba(238, 242, 245, 0.7);
+
+  --color-hair: #d7dee4;
+  --color-hair-2: #c3ccd4;
+
+  --color-ink: #1b2733;
+  --color-ink-2: #46545f;
+  --color-ink-3: #5c6b76;
+  --color-ink-4: #8a97a1;
+
+  --color-accent: #2f5d86;
+  --color-accent-strong: #24486a;
+  --color-accent-soft: #dfeaf3;
+
+  --color-ok: #1c7a43;
+  --color-ok-tint: #e3f1e8;
+  --color-ok-line: #b6ddc6;
+  --color-warn: #a35c07;
+  --color-warn-tint: #f8ebd6;
+  --color-warn-line: #e7c99e;
+  --color-crit: #b02a1f;
+  --color-crit-tint: #f8e1de;
+  --color-crit-line: #ecb3ac;
+
+  --radius-panel: 10px;
+}
+
+/* ---- base -------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--app-bg);
+  /* blueprint grid — faint, structural, drawn behind everything */
+  background-image:
+    linear-gradient(rgba(47, 93, 134, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 93, 134, 0.05) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* tabular numerics for any monospace data readout */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* frosted-glass surface primitive */
+.glass {
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(140%);
+  backdrop-filter: blur(var(--panel-blur)) saturate(140%);
+  border: 1px solid var(--hair);
+  border-top-color: var(--panel-highlight);
+  box-shadow: var(--shadow-panel);
+}
+
+/* engineering corner registration marks for a glass panel */
+.reg::before,
+.reg::after {
+  content: '';
+  position: absolute;
+  width: var(--tick-len);
+  height: var(--tick-len);
+  border: 1.5px solid var(--tick);
+  pointer-events: none;
+}
+.reg::before {
+  top: -1px;
+  left: -1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.reg::after {
+  bottom: -1px;
+  right: -1px;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* thin custom scrollbars, in keeping with the instrument look */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-2) transparent;
+}
+
+/* ---- keyframes ------------------------------------------------------------- */
+@keyframes sigpulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

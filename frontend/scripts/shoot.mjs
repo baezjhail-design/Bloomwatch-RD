@@ -1,0 +1,36 @@
+/**
+ * Purpose: Dev-only screenshot helper for reviewing the dashboard build. Not
+ *          part of the app bundle.
+ * Inputs:  argv[2] = base URL (default http://localhost:5173), argv[3] = out dir.
+ * Outputs: PNG captures of key routes at desktop and mobile widths.
+ */
+import { mkdirSync } from 'node:fs'
+
+import { chromium } from 'playwright'
+
+const base = process.argv[2] ?? 'http://localhost:5173'
+const outDir = process.argv[3] ?? '.impeccable/review'
+mkdirSync(outDir, { recursive: true })
+
+const routes = [
+  ['dashboard', '/'],
+  ['scada-stub', '/scada'],
+]
+const viewports = [
+  ['desktop', 1440, 900],
+  ['mobile', 390, 844],
+]
+
+const browser = await chromium.launch()
+for (const [name, path] of routes) {
+  for (const [vp, width, height] of viewports) {
+    const page = await browser.newPage({ viewport: { width, height } })
+    await page.goto(base + path, { waitUntil: 'networkidle' })
+    await page.waitForTimeout(900)
+    const file = `${outDir}/${name}-${vp}.png`
+    await page.screenshot({ path: file, fullPage: vp === 'desktop' })
+    console.log('wrote', file)
+    await page.close()
+  }
+}
+await browser.close()

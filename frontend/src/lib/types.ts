@@ -1,0 +1,113 @@
+/**
+ * Purpose: TypeScript shapes for the Bloom Watch RD backend responses the
+ *          frontend consumes. Field names mirror the Pydantic models, which keep
+ *          the Spanish domain vocabulary on purpose (Predio, Zona, EstadoZona…).
+ * Inputs:  n/a (type-only module).
+ * Outputs: Exported interfaces + the DEMO_PREDIO_ID constant.
+ */
+
+export const DEMO_PREDIO_ID = 'demo-predio'
+
+export type Estado = 'optimo' | 'atencion' | 'critico'
+
+export interface Coordenada {
+  lat: number
+  lon: number
+}
+
+export interface EstadoZona {
+  zona_id: string
+  timestamp: string
+  estado: Estado
+  score_salud: number
+  factores_riesgo: string[]
+}
+
+export interface ZonaResumen {
+  humedad_suelo_pct: number | null
+  temperatura_c: number | null
+  ultimo_riego: string | null
+  horas_desde_riego: number | null
+}
+
+export interface ScadaZona {
+  codigo: string
+  fila: number
+  columna: number
+  poligono: Coordenada[]
+  estado: EstadoZona
+  resumen: ZonaResumen
+}
+
+export interface ScadaGrid {
+  predio_id: string
+  predio_nombre: string
+  cultivo: string
+  generado_en: string
+  zonas: ScadaZona[]
+}
+
+export interface PredioKpis {
+  predio_id: string
+  superficie_monitoreada_ha: number
+  zonas_total: number
+  zonas_en_alerta: number
+  humedad_promedio_pct: number | null
+  salud_general: number
+  generado_en: string
+}
+
+export interface Alerta {
+  id: string
+  zona_id: string
+  timestamp: string
+  severidad: 'atencion' | 'critico'
+  mensaje: string
+  reconocida: boolean
+}
+
+export interface Recomendacion {
+  id: string
+  zona_id: string
+  timestamp: string
+  accion: string
+  justificacion: string
+  parametros: Record<string, unknown>
+  confianza: number
+  requiere_confirmacion_humana: true
+  leyenda: string
+  aprobada: boolean
+  aprobada_por: string | null
+  aprobada_en: string | null
+}
+
+export interface IntervaloPrediccion {
+  horizonte: string
+  valor: number | null
+  minimo: number | null
+  maximo: number | null
+  confianza: number
+  unidad: string
+}
+
+export interface RiesgoCritico {
+  horizonte_h: number
+  probabilidad: number
+  confianza: number
+  modelo: string
+}
+
+export interface PrediccionZona {
+  zona_codigo: string
+  zona_id: string
+  generado_en: string
+  humedad_suelo_pct: IntervaloPrediccion[]
+  score_salud: IntervaloPrediccion[]
+  riesgo_critico_48h: RiesgoCritico
+}
+
+/** Grid label ("B2") from a demo zona id ("demo-predio-b2"). */
+export function codigoFromZonaId(zonaId: string): string {
+  const tail = zonaId.split('-').pop() ?? zonaId
+  return tail.toUpperCase()
+}
