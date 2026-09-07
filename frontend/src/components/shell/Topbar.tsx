@@ -15,6 +15,8 @@ import { NAV_ITEMS } from '@/app/nav'
 import { apiGet } from '@/lib/api'
 import { ago } from '@/lib/format'
 
+import { MobileNav } from './MobileNav'
+
 interface AlertaRow {
   id: string
   reconocida: boolean
@@ -34,10 +36,13 @@ export function Topbar() {
   const pending = alertas?.filter((a) => !a.reconocida).length ?? 0
 
   return (
-    <header className="glass z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-x-0 border-t-0 px-6 py-3">
+    <header className="glass z-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-x-0 border-t-0 px-4 py-3 sm:px-6">
+      <div className="min-[900px]:hidden">
+        <MobileNav />
+      </div>
       <div className="min-w-0">
         <h1 className="text-[17px] font-semibold tracking-[0.01em]">{active.label}</h1>
-        <p className="mt-0.5 text-[11.5px] text-ink-3">{active.blurb}</p>
+        <p className="mt-0.5 hidden text-[11.5px] text-ink-3 sm:block">{active.blurb}</p>
       </div>
 
       <div className="ml-auto flex items-center gap-3.5">
