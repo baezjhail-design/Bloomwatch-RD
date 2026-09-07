@@ -47,6 +47,18 @@ export interface ScadaGrid {
   zonas: ScadaZona[]
 }
 
+export interface ZonaDetalle {
+  codigo: string
+  zona_id: string
+  estado: EstadoZona
+  humedad_suelo_pct: number | null
+  temperatura_c: number | null
+  ndvi: number | null
+  ultimo_riego: string | null
+  dosis_aplicada_l_m2: number | null
+  generado_en: string
+}
+
 export interface PredioKpis {
   predio_id: string
   superficie_monitoreada_ha: number

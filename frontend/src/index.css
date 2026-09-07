@@ -218,6 +218,32 @@ a {
   border-top: 0;
 }
 
+/* ---- leaflet -------------------------------------------------------------- */
+/* Contain Leaflet's internal z-index (panes at 400+, controls at 700) inside
+   its own stacking context so it never climbs over the shell chrome. */
+.leaflet-container {
+  position: relative;
+  z-index: 0;
+  font-family: var(--font-sans);
+}
+.leaflet-container .leaflet-control-attribution {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.scada-zone-label.leaflet-tooltip {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0;
+}
+.scada-zone-label.leaflet-tooltip::before {
+  display: none;
+}
+
 /* thin custom scrollbars, in keeping with the instrument look */
 * {
   scrollbar-width: thin;
