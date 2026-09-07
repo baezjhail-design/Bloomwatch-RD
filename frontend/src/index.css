@@ -22,17 +22,17 @@
 
   /* ground + shell — cool, a few shades down so frosted panels read as
      lighter glass floating above the blueprint */
-  --app-bg: #dbe3ea;
+  --app-bg: #d3dde6;
   --shell-bg: #eef2f6;
-  --sidebar-bg: rgba(250, 252, 253, 0.78);
-  --header-bg: rgba(250, 252, 253, 0.72);
+  --sidebar-bg: rgba(250, 252, 253, 0.66);
+  --header-bg: rgba(250, 252, 253, 0.6);
 
-  /* glass panels — translucent, sit over the blueprint grid */
-  --panel: rgba(253, 254, 255, 0.72);
+  /* glass panels — clearly frosted, the blueprint grid reads through them */
+  --panel: rgba(249, 252, 255, 0.46);
   --panel-solid: #fbfcfd;
-  --panel-2: rgba(226, 233, 240, 0.66);
-  --panel-blur: 18px;
-  --panel-highlight: rgba(255, 255, 255, 0.95);
+  --panel-2: rgba(255, 255, 255, 0.42);
+  --panel-blur: 24px;
+  --panel-highlight: rgba(255, 255, 255, 1);
 
   /* lines */
   --hair: #cdd6de;
@@ -128,15 +128,20 @@ body {
   line-height: 1.5;
   color: var(--ink);
   background-color: var(--app-bg);
-  /* blueprint grid — fine cells with a heavier major line every 5th, plus a
-     soft top-left light so the frosted panels have something to catch. */
+  /* Blueprint grid — fine cells with a heavier major line every 5th — kept
+     strong enough to read THROUGH the frosted panels, plus cool/warm light
+     pools so the backdrop blur has tone to smear. */
   background-image:
-    radial-gradient(1200px 620px at 12% -8%, rgba(255, 255, 255, 0.55), transparent 60%),
-    linear-gradient(rgba(47, 93, 134, 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(47, 93, 134, 0.16) 1px, transparent 1px),
-    linear-gradient(rgba(47, 93, 134, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(47, 93, 134, 0.07) 1px, transparent 1px);
+    radial-gradient(1100px 640px at 8% -10%, rgba(255, 255, 255, 0.7), transparent 62%),
+    radial-gradient(1000px 700px at 100% 4%, rgba(120, 165, 205, 0.28), transparent 60%),
+    radial-gradient(900px 720px at 60% 115%, rgba(96, 145, 190, 0.22), transparent 62%),
+    linear-gradient(rgba(37, 78, 116, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 78, 116, 0.28) 1px, transparent 1px),
+    linear-gradient(rgba(47, 93, 134, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 93, 134, 0.12) 1px, transparent 1px);
   background-size:
+    100% 100%,
+    100% 100%,
     100% 100%,
     130px 130px,
     130px 130px,
@@ -173,18 +178,21 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* frosted-glass surface primitive */
+/* frosted-glass surface primitive — translucent enough that the blueprint
+   grid stays visible through it, with a lit top edge and a cool cast shadow */
 .glass {
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(157deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 46%),
     var(--panel);
-  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(150%);
-  backdrop-filter: blur(var(--panel-blur)) saturate(150%);
-  border: 1px solid var(--hair);
+  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(165%) brightness(1.04);
+  backdrop-filter: blur(var(--panel-blur)) saturate(165%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   border-top-color: var(--panel-highlight);
+  border-left-color: rgba(255, 255, 255, 0.8);
   box-shadow:
     var(--shadow-panel),
-    inset 0 1px 0 var(--panel-highlight);
+    inset 0 1px 0 var(--panel-highlight),
+    inset 0 0 0 1px rgba(47, 93, 134, 0.06);
 }
 
 /* engineering corner registration marks for a glass panel */
