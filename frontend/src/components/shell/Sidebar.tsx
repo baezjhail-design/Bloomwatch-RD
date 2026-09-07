@@ -30,10 +30,10 @@ export function Sidebar() {
                 end={item.path === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center gap-2.5 rounded-[7px] border-l-2 border-transparent px-2 py-[7px] text-[12.5px] text-ink-2 transition-colors',
+                    'flex items-center gap-2.5 rounded-[7px] px-2 py-[7px] text-[12.5px] text-ink-2 transition-colors',
                     'hover:bg-[rgba(238,242,245,0.7)] hover:text-ink',
                     isActive &&
-                      'border-l-accent bg-accent-soft font-semibold text-accent hover:bg-accent-soft hover:text-accent',
+                      'bg-accent-soft font-semibold text-accent hover:bg-accent-soft hover:text-accent',
                   )
                 }
               >

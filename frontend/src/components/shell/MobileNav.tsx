@@ -64,8 +64,8 @@ export function MobileNav() {
                     onClick={() => setOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-2.5 rounded-[7px] border-l-2 border-transparent px-2 py-2 text-[13px] text-ink-2',
-                        isActive && 'border-l-accent bg-accent-soft font-semibold text-accent',
+                        'flex items-center gap-2.5 rounded-[7px] px-2 py-2 text-[13px] text-ink-2',
+                        isActive && 'bg-accent-soft font-semibold text-accent',
                       )
                     }
                   >
