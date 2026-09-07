@@ -192,6 +192,34 @@ export interface HistorialPredio {
   eventos: EventoOperativoRow[]
 }
 
+export interface ReglaAutomatizacion {
+  id: string
+  nombre: string
+  descripcion: string
+  tipo: 'alerta' | 'recomendacion'
+  severidad: 'atencion' | 'critico' | 'n/a'
+  umbral_campo: string | null
+  activa: boolean
+}
+
+export interface UmbralesCultivo {
+  cultivo: string
+  humedad_optima_min_pct: number
+  humedad_optima_max_pct: number
+  tolerancia_humedad_pct: number
+  umbral_termico_c: number
+  rango_estres_termico_c: number
+  ndvi_minimo: number
+  ndvi_saludable: number
+  dias_sin_riego_criticos: number
+  modificado: boolean
+}
+
+export interface AutomatizacionConfig {
+  reglas: ReglaAutomatizacion[]
+  umbrales_por_cultivo: UmbralesCultivo[]
+}
+
 /** Grid label ("B2") from a demo zona id ("demo-predio-b2"). */
 export function codigoFromZonaId(zonaId: string): string {
   const tail = zonaId.split('-').pop() ?? zonaId
