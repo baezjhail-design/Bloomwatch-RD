@@ -220,6 +220,51 @@ export interface AutomatizacionConfig {
   umbrales_por_cultivo: UmbralesCultivo[]
 }
 
+export interface DispositivoEstado {
+  device_id: string
+  zona_codigo: string
+  last_seen: string
+  bateria_pct: number
+  rssi: number
+  estado_bateria: 'ok' | 'baja' | 'critica'
+  calidad_senal: 'buena' | 'media' | 'debil'
+  en_linea: boolean
+  origen: 'reportado' | 'demo'
+}
+
+export interface ProviderOpcion {
+  id: string
+  nombre: string
+  feed: 'remote' | 'operational'
+  configurado: boolean
+  activo: boolean
+}
+
+export interface ZonaConfigRow {
+  codigo: string
+  fila: number
+  columna: number
+  superficie_ha: number
+}
+
+export interface PredioConfig {
+  id: string
+  nombre: string
+  cultivo: string
+  superficie_ha: number
+  fecha_siembra: string
+  lat: number
+  lon: number
+  zonas: ZonaConfigRow[]
+}
+
+export interface ConfiguracionSnapshot {
+  demo_mode: boolean
+  predio: PredioConfig
+  dispositivos: DispositivoEstado[]
+  providers: ProviderOpcion[]
+}
+
 /** Grid label ("B2") from a demo zona id ("demo-predio-b2"). */
 export function codigoFromZonaId(zonaId: string): string {
   const tail = zonaId.split('-').pop() ?? zonaId

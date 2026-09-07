@@ -96,7 +96,7 @@ export function EventLogTable({ eventos }: EventLogTableProps) {
       }
     >
       <div className="max-h-[420px] overflow-auto">
-        <table className="w-full border-collapse text-left">
+        <table className="w-full min-w-[560px] border-collapse text-left">
           <thead className="sticky top-0 bg-panel-solid">
             <tr>
               {COLUMNS.map((col) => (
