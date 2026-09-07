@@ -125,6 +125,34 @@ export interface PrediccionZona {
   riesgo_critico_48h: RiesgoCritico
 }
 
+export interface RankingRiesgoRow {
+  zona_codigo: string
+  probabilidad: number
+  confianza: number
+  modelo: string
+  estado_actual: Estado
+  humedad_actual_pct: number | null
+}
+
+export interface RiegoProgramadoEvento {
+  zona_codigo: string
+  dosis_l_m2: number
+  hora: string
+}
+
+export interface RiegoProgramadoDia {
+  fecha: string
+  eventos: RiegoProgramadoEvento[]
+  dosis_total_l_m2: number
+}
+
+export interface PrediccionPredio {
+  predio_id: string
+  generado_en: string
+  ranking_riesgo_48h: RankingRiesgoRow[]
+  riego_programado: RiegoProgramadoDia[]
+}
+
 export interface SeriePunto {
   fecha: string
   ndvi: number | null
