@@ -12,10 +12,11 @@ const base = process.argv[2] ?? 'http://localhost:5173'
 const outDir = process.argv[3] ?? '.impeccable/review'
 mkdirSync(outDir, { recursive: true })
 
-const routes = [
+// argv[4], comma-separated "name:path" pairs, overrides the default route set.
+const routes = (process.argv[4]?.split(',').map((pair) => pair.split(':')) ?? [
   ['dashboard', '/'],
-  ['scada-stub', '/scada'],
-]
+  ['scada', '/scada'],
+]).map(([name, ...rest]) => [name, rest.join(':')])
 const viewports = [
   ['desktop', 1440, 900],
   ['mobile', 390, 844],
@@ -27,8 +28,8 @@ const browser = await chromium.launch(
 for (const [name, path] of routes) {
   for (const [vp, width, height] of viewports) {
     const page = await browser.newPage({ viewport: { width, height } })
-    await page.goto(base + path, { waitUntil: 'networkidle' })
-    await page.waitForTimeout(900)
+    await page.goto(base + path, { waitUntil: 'domcontentloaded' })
+    await page.waitForTimeout(1600)
     const file = `${outDir}/${name}-${vp}.png`
     await page.screenshot({ path: file, fullPage: vp === 'desktop' })
     console.log('wrote', file)
