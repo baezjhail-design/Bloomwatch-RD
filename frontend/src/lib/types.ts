@@ -265,6 +265,39 @@ export interface ConfiguracionSnapshot {
   providers: ProviderOpcion[]
 }
 
+export interface FaseLunar {
+  fase: string
+  iluminacion_pct: number
+}
+
+export interface CalidadTierra {
+  nivel: 'buena' | 'regular' | 'pobre'
+  indice: number
+  basis: string
+}
+
+export interface AmbienteTerreno {
+  lat: number
+  lon: number
+  hectareas: number
+  ndvi: number
+  humedad_suelo_pct: number
+  temperatura_c: number
+  fase_lunar: FaseLunar
+  calidad_tierra: CalidadTierra
+  sintetico: boolean
+}
+
+export interface TerrenoRegistrado {
+  id: string
+  codigo: string
+  nombre: string
+  cultivo: string
+  poligono: Coordenada[]
+  hectareas: number
+  registrado_en: string
+}
+
 /** Grid label ("B2") from a demo zona id ("demo-predio-b2"). */
 export function codigoFromZonaId(zonaId: string): string {
   const tail = zonaId.split('-').pop() ?? zonaId
