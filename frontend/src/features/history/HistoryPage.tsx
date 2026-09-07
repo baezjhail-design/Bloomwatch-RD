@@ -1,23 +1,116 @@
 /**
- * Purpose: History & trends — time-series and distribution charts over a chosen
- *          date range and zone set. Built in a later iteration.
- * Inputs:  none yet.
- * Outputs: Interim roadmap stub.
+ * Purpose: History & Trends — pick a date range and a set of zones, then read
+ *          the period through four views: the NDVI/moisture/temperature trend,
+ *          irrigation per day, the end-of-period state distribution, and the
+ *          exportable operational-event log.
+ * Inputs:  useHistorial (one request per filter change); useScadaGrid for the
+ *          full zone-code list.
+ * Outputs: The History & Trends screen.
  */
-import { ScreenStub } from '@/components/ui/ScreenStub'
+import '@/lib/chartSetup'
+
+import { useMemo, useState } from 'react'
+
+import { Donut } from '@/components/ui/Donut'
+import { Panel } from '@/components/ui/Panel'
+import { QueryState } from '@/components/ui/QueryState'
+import { useHistorial } from '@/hooks/useHistorial'
+import { useScadaGrid } from '@/hooks/useScada'
+import { ESTADO_META } from '@/lib/estado'
+
+import { EventLogTable } from './EventLogTable'
+import { HistoryFilters } from './HistoryFilters'
+import { IrrigationChart } from './IrrigationChart'
+import { TrendChart } from './TrendChart'
+
+function isoDaysAgo(days: number): string {
+  const d = new Date()
+  d.setDate(d.getDate() - days)
+  return d.toISOString().slice(0, 10)
+}
 
 export function HistoryPage() {
+  const [desde, setDesde] = useState(() => isoDaysAgo(14))
+  const [hasta, setHasta] = useState(() => isoDaysAgo(0))
+  const [selected, setSelected] = useState<string[]>([])
+
+  const grid = useScadaGrid()
+  const allCodes = useMemo(
+    () =>
+      [...(grid.data?.zonas ?? [])]
+        .map((z) => z.codigo)
+        .sort((a, b) => a.localeCompare(b)),
+    [grid.data],
+  )
+
+  const historial = useHistorial(desde, hasta, selected)
+  const d = historial.data
+
   return (
-    <ScreenStub
-      title="Historial y tendencias"
-      summary="Evolución del predio en el período elegido, con exportación de la bitácora operativa."
-      modules={[
-        'Selector de rango de fechas y de zonas',
-        'Líneas (Chart.js): NDVI, humedad y temperatura en el tiempo',
-        'Barras: eventos de riego por día con dosis aplicada',
-        'Dona: distribución de zonas por estado en el período',
-        'Tabla ordenable de eventos operativos, exportable a CSV',
-      ]}
-    />
+    <div className="flex flex-col gap-3.5">
+      <HistoryFilters
+        desde={desde}
+        hasta={hasta}
+        onDesde={setDesde}
+        onHasta={setHasta}
+        allCodes={allCodes}
+        selected={selected}
+        onSelected={setSelected}
+      />
+
+      <QueryState
+        isLoading={historial.isLoading}
+        error={historial.error}
+        isEmpty={!!d && d.series.length === 0}
+        emptyLabel="No hay lecturas en el rango elegido."
+      >
+        {d && (
+          <>
+            <TrendChart series={d.series} />
+
+            <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_320px]">
+              <IrrigationChart dias={d.riego_por_dia} />
+
+              <Panel index="03" title="Distribución por estado">
+                <div className="flex items-center gap-4">
+                  <Donut
+                    segments={[
+                      { key: 'optimo', value: d.distribucion.optimo, color: ESTADO_META.optimo.color },
+                      { key: 'atencion', value: d.distribucion.atencion, color: ESTADO_META.atencion.color },
+                      { key: 'critico', value: d.distribucion.critico, color: ESTADO_META.critico.color },
+                    ]}
+                    centerValue={String(
+                      d.distribucion.optimo + d.distribucion.atencion + d.distribucion.critico,
+                    )}
+                    centerLabel="ZONAS"
+                  />
+                  <ul className="flex flex-col gap-2">
+                    {(['optimo', 'atencion', 'critico'] as const).map((k) => (
+                      <li key={k} className="flex items-center gap-2 text-[12px] text-ink-2">
+                        <span
+                          className="size-2.5 shrink-0"
+                          style={{ background: ESTADO_META[k].color }}
+                          aria-hidden
+                        />
+                        <span className="w-3 text-center text-[11px]" aria-hidden>
+                          {ESTADO_META[k].glyph}
+                        </span>
+                        {ESTADO_META[k].label}
+                        <b className="mono ml-auto font-bold text-ink">{d.distribucion[k]}</b>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="mt-3 border-t border-hair pt-2 text-[11px] text-ink-3">
+                  Estado de cada zona al cierre del período.
+                </p>
+              </Panel>
+            </div>
+
+            <EventLogTable eventos={d.eventos} />
+          </>
+        )}
+      </QueryState>
+    </div>
   )
 }

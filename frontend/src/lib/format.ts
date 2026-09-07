@@ -23,15 +23,26 @@ export function signed(value: number, digits = 1): string {
   return `${sign}${num(Math.abs(value), digits)}`
 }
 
+/** Parse an ISO string; a date-only value ("2026-08-24") is read as local
+ *  midnight, not UTC, so it never shifts a day under a negative timezone. */
+function parseIso(iso: string): Date {
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.exec(iso)
+  if (dateOnly) {
+    const [y, m, d] = iso.split('-').map(Number)
+    return new Date(y, m - 1, d)
+  }
+  return new Date(iso)
+}
+
 export function dateShort(iso: string): string {
-  return new Date(iso).toLocaleDateString(LOCALE, {
+  return parseIso(iso).toLocaleDateString(LOCALE, {
     day: '2-digit',
     month: 'short',
   })
 }
 
 export function dateTime(iso: string): string {
-  return new Date(iso).toLocaleString(LOCALE, {
+  return parseIso(iso).toLocaleString(LOCALE, {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',

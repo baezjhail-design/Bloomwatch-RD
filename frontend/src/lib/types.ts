@@ -118,6 +118,45 @@ export interface PrediccionZona {
   riesgo_critico_48h: RiesgoCritico
 }
 
+export interface SeriePunto {
+  fecha: string
+  ndvi: number | null
+  humedad_suelo_pct: number
+  temperatura_c: number
+}
+
+export interface RiegoDia {
+  fecha: string
+  eventos: number
+  dosis_total_l_m2: number
+}
+
+export interface DistribucionEstados {
+  optimo: number
+  atencion: number
+  critico: number
+}
+
+export interface EventoOperativoRow {
+  id: string
+  zona_codigo: string
+  timestamp: string
+  tipo: 'riego' | 'fertilizacion' | 'tratamiento'
+  dosis_l_m2: number
+  origen: 'sistema_externo' | 'manual'
+}
+
+export interface HistorialPredio {
+  predio_id: string
+  desde: string
+  hasta: string
+  zona_codigos: string[]
+  series: SeriePunto[]
+  riego_por_dia: RiegoDia[]
+  distribucion: DistribucionEstados
+  eventos: EventoOperativoRow[]
+}
+
 /** Grid label ("B2") from a demo zona id ("demo-predio-b2"). */
 export function codigoFromZonaId(zonaId: string): string {
   const tail = zonaId.split('-').pop() ?? zonaId
