@@ -91,6 +91,13 @@ export interface Recomendacion {
   aprobada: boolean
   aprobada_por: string | null
   aprobada_en: string | null
+  descartada: boolean
+  descartada_en: string | null
+}
+
+export interface AprobacionResultado {
+  recomendacion: Recomendacion
+  acuse: Record<string, unknown>
 }
 
 export interface IntervaloPrediccion {
