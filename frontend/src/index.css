@@ -20,23 +20,24 @@
   --font-sans: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Fira Code', 'SFMono-Regular', ui-monospace, Consolas, monospace;
 
-  /* ground + shell */
-  --app-bg: #e9edf1;
-  --shell-bg: #f3f6f8;
-  --sidebar-bg: rgba(251, 252, 253, 0.86);
-  --header-bg: rgba(251, 252, 253, 0.82);
+  /* ground + shell — cool, a few shades down so frosted panels read as
+     lighter glass floating above the blueprint */
+  --app-bg: #dbe3ea;
+  --shell-bg: #eef2f6;
+  --sidebar-bg: rgba(250, 252, 253, 0.78);
+  --header-bg: rgba(250, 252, 253, 0.72);
 
   /* glass panels — translucent, sit over the blueprint grid */
-  --panel: rgba(252, 253, 254, 0.62);
+  --panel: rgba(253, 254, 255, 0.72);
   --panel-solid: #fbfcfd;
-  --panel-2: rgba(238, 242, 245, 0.7);
-  --panel-blur: 16px;
-  --panel-highlight: rgba(255, 255, 255, 0.75);
+  --panel-2: rgba(226, 233, 240, 0.66);
+  --panel-blur: 18px;
+  --panel-highlight: rgba(255, 255, 255, 0.95);
 
   /* lines */
-  --hair: #d7dee4;
-  --hair-2: #c3ccd4;
-  --tick: rgba(90, 107, 122, 0.55); /* corner registration marks */
+  --hair: #cdd6de;
+  --hair-2: #bcc7d0;
+  --tick: rgba(47, 93, 134, 0.6); /* corner registration marks, accent-tinted */
 
   /* ink */
   --ink: #1b2733;
@@ -67,8 +68,8 @@
   --radius-xs: 4px;
   --tick-len: 9px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --shadow-panel: 0 1px 2px rgba(20, 40, 60, 0.06), 0 8px 24px rgba(20, 40, 60, 0.06);
-  --shadow-pop: 0 12px 40px rgba(15, 30, 45, 0.18);
+  --shadow-panel: 0 1px 1px rgba(23, 42, 66, 0.04), 0 10px 30px -8px rgba(23, 42, 66, 0.16);
+  --shadow-pop: 0 20px 50px -12px rgba(15, 30, 45, 0.28);
 
   color-scheme: light;
 }
@@ -127,11 +128,20 @@ body {
   line-height: 1.5;
   color: var(--ink);
   background-color: var(--app-bg);
-  /* blueprint grid — faint, structural, drawn behind everything */
+  /* blueprint grid — fine cells with a heavier major line every 5th, plus a
+     soft top-left light so the frosted panels have something to catch. */
   background-image:
-    linear-gradient(rgba(47, 93, 134, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(47, 93, 134, 0.05) 1px, transparent 1px);
-  background-size: 26px 26px;
+    radial-gradient(1200px 620px at 12% -8%, rgba(255, 255, 255, 0.55), transparent 60%),
+    linear-gradient(rgba(47, 93, 134, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 93, 134, 0.16) 1px, transparent 1px),
+    linear-gradient(rgba(47, 93, 134, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 93, 134, 0.07) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    130px 130px,
+    130px 130px,
+    26px 26px,
+    26px 26px;
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -165,12 +175,16 @@ a {
 
 /* frosted-glass surface primitive */
 .glass {
-  background: var(--panel);
-  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(140%);
-  backdrop-filter: blur(var(--panel-blur)) saturate(140%);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 42%),
+    var(--panel);
+  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(150%);
+  backdrop-filter: blur(var(--panel-blur)) saturate(150%);
   border: 1px solid var(--hair);
   border-top-color: var(--panel-highlight);
-  box-shadow: var(--shadow-panel);
+  box-shadow:
+    var(--shadow-panel),
+    inset 0 1px 0 var(--panel-highlight);
 }
 
 /* engineering corner registration marks for a glass panel */

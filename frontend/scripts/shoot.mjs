@@ -21,7 +21,9 @@ const viewports = [
   ['mobile', 390, 844],
 ]
 
-const browser = await chromium.launch()
+const browser = await chromium.launch(
+  process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {},
+)
 for (const [name, path] of routes) {
   for (const [vp, width, height] of viewports) {
     const page = await browser.newPage({ viewport: { width, height } })

@@ -48,7 +48,7 @@ export function HealthHeroCard({ kpis, isLoading, error, className }: HealthHero
               />
             </div>
 
-            <dl className="mt-auto grid grid-cols-3 gap-3 pt-6 text-ink-2">
+            <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-hair pt-4 text-ink-2">
               <Stat label="Superficie monitoreada" value={`${num(kpis.superficie_monitoreada_ha, 1)} ha`} />
               <Stat label="Zonas en alerta" value={`${kpis.zonas_en_alerta} / ${kpis.zonas_total}`} />
               <Stat

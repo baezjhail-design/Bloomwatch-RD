@@ -46,13 +46,13 @@ export function DashboardPage() {
   return (
     <div className="grid grid-cols-12 gap-3.5 max-[1180px]:grid-cols-6 max-[720px]:grid-cols-1">
       <HealthHeroCard
-        className="col-span-5 row-span-2 max-[1180px]:col-span-6 max-[720px]:col-span-1"
+        className="col-span-6 max-[1180px]:col-span-6 max-[720px]:col-span-1"
         kpis={kpis.data}
         isLoading={kpis.isLoading}
         error={kpis.error}
       />
       <ZoneStatusCard
-        className="col-span-4 max-[1180px]:col-span-3 max-[720px]:col-span-1"
+        className="col-span-3 max-[1180px]:col-span-3 max-[720px]:col-span-1"
         grid={grid.data}
         isLoading={grid.isLoading}
         error={grid.error}
@@ -71,7 +71,7 @@ export function DashboardPage() {
         error={alertas.error}
       />
       <RecommendationsCard
-        className="col-span-12 max-[1180px]:col-span-6 max-[720px]:col-span-1"
+        className="col-span-5 max-[1180px]:col-span-6 max-[720px]:col-span-1"
         recomendaciones={recomendaciones.data}
         isLoading={recomendaciones.isLoading}
         error={recomendaciones.error}
