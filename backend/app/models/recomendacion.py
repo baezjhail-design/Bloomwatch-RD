@@ -15,6 +15,11 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
+LEYENDA_SUGERENCIA = (
+    "Sugerencia generada por Bloom Watch. La decisión final y su ejecución "
+    "corresponden al profesional a cargo."
+)
+
 
 class Recomendacion(BaseModel):
     """A suggested action for a zone, always pending human confirmation."""
@@ -30,6 +35,21 @@ class Recomendacion(BaseModel):
     )
     confianza: float = Field(ge=0.0, le=1.0, description="Model confidence, 0..1.")
     requiere_confirmacion_humana: bool = True
+    leyenda: str = Field(
+        default=LEYENDA_SUGERENCIA,
+        description="Disclaimer carried with every recommendation, in the data model.",
+    )
+
+    # Approval trail. A recommendation only reaches the external system after a
+    # named professional approves it (see recommendation_service.approve).
+    aprobada: bool = False
+    aprobada_por: str | None = None
+    aprobada_en: datetime | None = None
+
+    # Dismissal trail. A discarded recommendation is closed without ever
+    # contacting the external system (see recommendation_service.discard).
+    descartada: bool = False
+    descartada_en: datetime | None = None
 
     @field_validator("requiere_confirmacion_humana")
     @classmethod
@@ -41,3 +61,10 @@ class Recomendacion(BaseModel):
                 "a human professional authorizes. Autonomous action is out of scope."
             )
         return True
+
+    @field_validator("leyenda")
+    @classmethod
+    def _leyenda_not_empty(cls, value: str) -> str:
+        if not value or not value.strip():
+            raise ValueError("leyenda must not be empty")
+        return value

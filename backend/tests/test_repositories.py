@@ -32,11 +32,18 @@ def force_demo_mode(monkeypatch):
     from app.core.config import get_settings
     from app.db.client import get_supabase
 
-    get_settings.cache_clear()
-    get_supabase.cache_clear()
+    caches = (
+        get_settings,
+        get_supabase,
+        get_lectura_remota_repository,
+        get_evento_operativo_repository,
+        get_predio_repository,
+    )
+    for cached in caches:
+        cached.cache_clear()
     yield
-    get_settings.cache_clear()
-    get_supabase.cache_clear()
+    for cached in caches:
+        cached.cache_clear()
 
 
 def test_demo_mode_selects_the_in_memory_backend():

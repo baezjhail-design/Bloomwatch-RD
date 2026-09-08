@@ -7,9 +7,38 @@ Outputs: The Pydantic domain models. Layers exchange these models, never loose d
 """
 from app.models.estado import Alerta, EstadoZona
 from app.models.geografia import Coordenada, Predio, Zona
+from app.models.historial import (
+    DistribucionEstados,
+    EventoOperativoRow,
+    HistorialPredio,
+    RiegoDia,
+    SeriePunto,
+)
 from app.models.operativo import EventoOperativo
-from app.models.recomendacion import Recomendacion
+from app.models.prediccion import (
+    IntervaloPrediccion,
+    PrediccionPredio,
+    PrediccionZona,
+    RankingRiesgoRow,
+    RiegoProgramadoDia,
+    RiegoProgramadoEvento,
+    RiesgoCritico,
+)
+from app.models.recomendacion import LEYENDA_SUGERENCIA, Recomendacion
 from app.models.remoto import LecturaRemota
+from app.models.scada import (
+    PredioKpis,
+    ScadaGrid,
+    ScadaZona,
+    ZonaDetalle,
+    ZonaResumen,
+)
+from app.models.telemetry import (
+    DeviceConfig,
+    LocalThresholds,
+    TelemetryAck,
+    TelemetryIn,
+)
 
 __all__ = [
     "Coordenada",
@@ -20,4 +49,26 @@ __all__ = [
     "EstadoZona",
     "Alerta",
     "Recomendacion",
+    "LEYENDA_SUGERENCIA",
+    "IntervaloPrediccion",
+    "RiesgoCritico",
+    "PrediccionZona",
+    "RankingRiesgoRow",
+    "RiegoProgramadoEvento",
+    "RiegoProgramadoDia",
+    "PrediccionPredio",
+    "TelemetryIn",
+    "TelemetryAck",
+    "DeviceConfig",
+    "LocalThresholds",
+    "ScadaGrid",
+    "ScadaZona",
+    "ZonaResumen",
+    "ZonaDetalle",
+    "PredioKpis",
+    "SeriePunto",
+    "RiegoDia",
+    "DistribucionEstados",
+    "EventoOperativoRow",
+    "HistorialPredio",
 ]

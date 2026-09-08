@@ -19,8 +19,14 @@ class LecturaRemota(BaseModel):
     id: str
     zona_id: str
     timestamp: datetime
-    ndvi: float = Field(
-        ge=-1.0, le=1.0, description="Normalized Difference Vegetation Index."
+    ndvi: float | None = Field(
+        default=None,
+        ge=-1.0,
+        le=1.0,
+        description=(
+            "Normalized Difference Vegetation Index. None for ground sensors "
+            "that do not measure it."
+        ),
     )
     humedad_suelo_pct: float = Field(ge=0.0, le=100.0)
     temperatura_c: float

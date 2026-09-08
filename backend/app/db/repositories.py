@@ -5,11 +5,14 @@ Purpose: Basic repositories for the domain. Each one supports `insert` and a
                          so the product runs with no database connection;
            - Supabase  : used when real credentials are configured.
 Inputs:  Domain models from app.models; a client from app.db.client.get_supabase().
-Outputs: Repository instances via the get_*_repository() factories.
+Outputs: Repository instances via the get_*_repository() factories. The factories
+         are cached (one instance per process), so the in-memory DEMO backend
+         keeps what it received across requests. Tests call .cache_clear().
 """
 from __future__ import annotations
 
 from datetime import datetime
+from functools import lru_cache
 from typing import Callable, Generic, Iterable, Protocol, TypeVar
 
 from app.db.client import get_supabase
@@ -93,6 +96,7 @@ class _SupabaseTimeSeries(Generic[M]):
         return [self._model.model_validate(row) for row in result.data]
 
 
+@lru_cache
 def get_lectura_remota_repository() -> TimeSeriesRepository[LecturaRemota]:
     """Repository for feed (a): remote crop-state readings."""
     client = get_supabase()
@@ -101,6 +105,7 @@ def get_lectura_remota_repository() -> TimeSeriesRepository[LecturaRemota]:
     return _SupabaseTimeSeries(LecturaRemota, "lectura_remota", client)
 
 
+@lru_cache
 def get_evento_operativo_repository() -> TimeSeriesRepository[EventoOperativo]:
     """Repository for feed (b): operational events from the external system."""
     client = get_supabase()
@@ -165,6 +170,7 @@ class PredioRepository:
         return predio
 
 
+@lru_cache
 def get_predio_repository() -> PredioRepository:
     """Repository for farms and their grid of zones."""
     return PredioRepository(get_supabase())

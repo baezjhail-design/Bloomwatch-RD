@@ -1,0 +1,2 @@
+# Trained model artifacts land here (joblib). Build them with:
+#   python scripts/train_models.py
