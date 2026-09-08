@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Local persistence store (offline-emergency fallback for accounts)
+backend/app/access/data/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -33,3 +36,6 @@ frontend/.impeccable/
 Thumbs.db
 .idea/
 .vscode/
+
+# E2E debug captures (not deliverables)
+docs/screenshots/_*.png

@@ -21,6 +21,14 @@ export class ApiError extends Error {
   }
 }
 
+// Session bearer token, set by the access layer after login/verify. Attached to
+// every request so protected endpoints work; harmless on the open ones.
+let authToken: string | null = null
+
+export function setAuthToken(token: string | null): void {
+  authToken = token
+}
+
 export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
   return request<T>(path, { method: 'GET', ...init })
 }
@@ -52,9 +60,12 @@ export async function apiPut<T>(
 }
 
 async function request<T>(path: string, init: RequestInit): Promise<T> {
+  const headers = new Headers(init.headers)
+  if (authToken) headers.set('Authorization', `Bearer ${authToken}`)
+
   let res: Response
   try {
-    res = await fetch(path, init)
+    res = await fetch(path, { ...init, headers })
   } catch {
     throw new ApiError(0, 'No se pudo contactar al servidor de Bloom Watch.')
   }

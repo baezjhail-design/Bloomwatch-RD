@@ -309,6 +309,28 @@ export interface TerrenoRegistrado {
   registrado_en: string
 }
 
+// --- Mapa de cultivos ---
+
+export interface ZonaVerde {
+  id: string
+  nombre: string
+  centro: Coordenada
+  poligono: Coordenada[]
+  hectareas: number
+  ndvi: number
+  humedad_suelo_pct: number
+  temperatura_c: number
+  calidad_tierra: CalidadTierra
+  fase_lunar: FaseLunar
+  sintetico: boolean
+}
+
+export interface ZonasVerdesResponse {
+  bbox: number[]
+  generado_en: string
+  zonas: ZonaVerde[]
+}
+
 /** Grid label ("B2") from a demo zona id ("demo-predio-b2"). */
 export function codigoFromZonaId(zonaId: string): string {
   const tail = zonaId.split('-').pop() ?? zonaId

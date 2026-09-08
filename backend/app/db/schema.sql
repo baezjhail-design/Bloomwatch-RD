@@ -49,13 +49,13 @@ create table if not exists lectura_remota (
     id                 text primary key,
     zona_id            text not null references zona(id) on delete cascade,
     "timestamp"        timestamptz not null,
-    ndvi               double precision not null check (ndvi between -1 and 1),
+    ndvi               double precision check (ndvi between -1 and 1),
     humedad_suelo_pct  double precision not null check (humedad_suelo_pct between 0 and 100),
     temperatura_c      double precision not null,
     fuente             text not null check (fuente in ('satelital', 'sensor', 'demo'))
 );
 comment on table lectura_remota is
-    'Feed (a): satellite / sensor crop-state indices per zone. Read-only input for Bloom Watch; never written back to any external system.';
+    'Feed (a): satellite / sensor crop-state indices per zone. ndvi is null for ground sensors (fuente=''sensor'') that do not measure it. Read-only input for Bloom Watch; never written back to any external system.';
 create index if not exists idx_lectura_remota_zona_ts
     on lectura_remota (zona_id, "timestamp" desc);
 
@@ -122,3 +122,45 @@ comment on table recomendacion is
     'Suggested action for a zone. requiere_confirmacion_humana is forced true at the database level: Bloom Watch recommends, a human professional authorizes.';
 create index if not exists idx_recomendacion_zona_ts
     on recomendacion (zona_id, "timestamp" desc);
+
+-- ---------------------------------------------------------------------------
+-- Access (Phase 8.1): farmer accounts and their companies
+-- ---------------------------------------------------------------------------
+
+create table if not exists empresa (
+    id         uuid primary key default gen_random_uuid(),
+    nombre     text not null unique,
+    creada_en  timestamptz not null default now()
+);
+comment on table empresa is
+    'Agribusiness / farm company. A farmer account belongs to exactly one.';
+
+create table if not exists agricultor (
+    id               uuid primary key default gen_random_uuid(),
+    nombre           text not null,
+    email_hash       text not null unique,   -- HMAC of the lowercased e-mail (lookup)
+    email_cifrado    text not null,          -- AES-256-GCM ciphertext
+    telefono_cifrado text not null,          -- AES-256-GCM ciphertext
+    password_hash    text not null,          -- Argon2id, never reversible
+    rol              text not null check (rol in ('propietario', 'encargado', 'tecnico', 'operario')),
+    empresa_id       uuid not null references empresa(id) on delete restrict,
+    verificado       boolean not null default false,
+    creada_en        timestamptz not null default now(),
+    ultimo_acceso    timestamptz
+);
+comment on table agricultor is
+    'Farmer / operator login. PII is encrypted at rest by the backend; the password is an Argon2id hash.';
+create index if not exists idx_agricultor_empresa on agricultor (empresa_id);
+
+-- RLS is enabled on every table. The trusted backend connects with the
+-- service_role key and bypasses RLS; the public anon key has no policies, so it
+-- can read nothing -- and persistence falls back to the local store.
+alter table predio            enable row level security;
+alter table zona              enable row level security;
+alter table lectura_remota    enable row level security;
+alter table evento_operativo  enable row level security;
+alter table estado_zona       enable row level security;
+alter table alerta            enable row level security;
+alter table recomendacion     enable row level security;
+alter table empresa           enable row level security;
+alter table agricultor        enable row level security;

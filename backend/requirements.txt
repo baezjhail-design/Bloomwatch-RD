@@ -13,10 +13,16 @@ pydantic-settings
 supabase
 httpx
 
-# Analysis and recommendation engine (used from Phase 4 onward)
+# Access: password hashing (Argon2id), PII encryption (AES-256-GCM), email validation
+argon2-cffi
+cryptography
+email-validator
+
+# Analysis, forecasting and recommendation engine
 pandas
 numpy
 scikit-learn
+joblib
 
 # Testing
 pytest

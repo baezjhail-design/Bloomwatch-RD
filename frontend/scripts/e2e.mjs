@@ -8,19 +8,71 @@
  * Outputs: PNGs in docs/screenshots/; exit 0 on pass, 1 on any failure or
  *          console error.
  */
-import { mkdirSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { chromium } from 'playwright'
 
 const base = process.argv[2] ?? 'http://localhost:8000'
+const mailDir = process.argv[3] // local SMTP sink dir, for the auth prelude
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/screenshots')
 mkdirSync(OUT, { recursive: true })
+
+// --- auth prelude: the access gate now stands in front of every screen ---
+async function getSessionToken() {
+  if (!mailDir) throw new Error('pasá el dir del SMTP sink como argv[3] para el login')
+  const email = `walk.${Date.now()}@fincademo.do`
+  const password = 'cibao-tabaco-2026'
+  const reg = await fetch(`${base}/api/access/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nombre: 'Walk E2E',
+      telefono: '+1 809 555 0111',
+      email,
+      password,
+      password_confirm: password,
+      rol: 'propietario',
+      empresa_nombre: `Walk ${Date.now()}`,
+    }),
+  })
+  if (!reg.ok) throw new Error(`register ${reg.status}: ${await reg.text()}`)
+  let code = null
+  for (let i = 0; i < 25 && !code; i++) {
+    await new Promise((r) => setTimeout(r, 300))
+    const files = readdirSync(mailDir).filter((f) => f.endsWith('.eml')).sort().reverse()
+    for (const f of files) {
+      const raw = readFileSync(join(mailDir, f), 'latin1')
+      if (raw.includes(email)) {
+        const m = raw.match(/es:\s*([0-9]{6})/)
+        if (m) code = m[1]
+      }
+      if (code) break
+    }
+  }
+  if (!code) throw new Error('no llegó el código de verificación al sink')
+  const ver = await fetch(`${base}/api/access/verify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, codigo: code }),
+  })
+  if (!ver.ok) throw new Error(`verify ${ver.status}: ${await ver.text()}`)
+  return (await ver.json()).token
+}
+
+const token = await getSessionToken()
 
 const errors = []
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+await page.addInitScript((t) => {
+  try {
+    localStorage.setItem('bw.access.token', t)
+  } catch {
+    /* ignore */
+  }
+}, token)
 page.on('console', (m) => {
   if (m.type() === 'error') errors.push(`console.error: ${m.text()}`)
 })
@@ -66,8 +118,8 @@ try {
   await shot('03-zona-detalle')
 
   // 4. Satellite
-  await open('/satelital')
-  await shot('04-satelital')
+  await open('/mapa')
+  await shot('04-mapa-cultivos')
 
   // 5. History & trends
   await open('/historial')

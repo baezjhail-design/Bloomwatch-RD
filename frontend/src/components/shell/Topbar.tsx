@@ -8,9 +8,10 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { Bell } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
+import { useAuth } from '@/access/useAuth'
 import { NAV_ITEMS } from '@/app/nav'
 import { apiGet } from '@/lib/api'
 import { ago } from '@/lib/format'
@@ -59,11 +60,55 @@ export function Topbar() {
             </span>
           )}
         </button>
-        <div className="grid size-8 place-items-center rounded-full bg-accent text-[12px] font-bold text-white">
-          J
-        </div>
+        <AccountMenu />
       </div>
     </header>
+  )
+}
+
+function AccountMenu() {
+  const { cuenta, signOut } = useAuth()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function onDoc(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onDoc)
+    return () => document.removeEventListener('mousedown', onDoc)
+  }, [open])
+
+  const initial = (cuenta?.nombre ?? 'B').trim().charAt(0).toUpperCase()
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Cuenta"
+        className="grid size-8 place-items-center rounded-full bg-accent text-[12px] font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        {initial}
+      </button>
+      {open && (
+        <div className="glass reg absolute right-0 top-10 z-30 w-60 rounded-[10px] p-3 text-[12px] shadow-[var(--shadow-pop)]">
+          <p className="font-semibold text-ink">{cuenta?.nombre ?? 'Invitado'}</p>
+          <p className="mt-0.5 text-ink-3">{cuenta?.email}</p>
+          <p className="mt-0.5 text-ink-3">
+            {cuenta?.empresa_nombre} · {cuenta?.rol}
+          </p>
+          <button
+            type="button"
+            onClick={signOut}
+            className="mt-3 w-full rounded-[7px] border border-hair-2 bg-panel-2 py-1.5 text-[12px] font-semibold text-ink-2 hover:text-ink"
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      )}
+    </div>
   )
 }
 

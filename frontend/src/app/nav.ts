@@ -53,10 +53,10 @@ export const NAV_GROUPS: NavGroup[] = [
         blurb: 'Grilla de zonas por estado, detalle y alertas',
       },
       {
-        path: '/satelital',
-        label: 'Vista satelital',
+        path: '/mapa',
+        label: 'Mapa de cultivos',
         icon: Satellite,
-        blurb: 'Registro de terrenos, delimitación y panel ambiental',
+        blurb: 'Mapa satelital, selección de zonas verdes y alta al SCADA',
       },
       {
         path: '/historial',
