@@ -3,8 +3,9 @@ Purpose: Send the account-verification e-mail over real SMTP. The HTML body
          carries the 6-digit code and a one-click verification link, styled in
          the Bloom Watch palette (inline CSS -- e-mail clients strip <style>).
 Inputs:  recipient address, first name, code, verification URL; SMTP_* settings.
-Outputs: send_verification_email(...) -> None. Raises SmtpNotConfigured when
-         SMTP_HOST is empty, and smtplib errors on a genuine send failure.
+Outputs: send_verification_email(...) -> None. Raises EmailSendError when SMTP is
+         not configured, unreachable, or rejects the message -- the router turns
+         it into a clean 503 with an actionable hint, never a stack trace.
 """
 from __future__ import annotations
 
@@ -18,8 +19,12 @@ from app.core.config import get_settings
 logger = logging.getLogger("bloomwatch.access.email")
 
 
-class SmtpNotConfigured(RuntimeError):
-    pass
+class EmailSendError(RuntimeError):
+    """SMTP is not configured, unreachable, or rejected the message."""
+
+
+# Backwards-compatible alias (the service still imports this name).
+SmtpNotConfigured = EmailSendError
 
 
 _INK = "#12303f"
@@ -70,32 +75,57 @@ def _text(nombre: str, code: str, link: str) -> str:
 
 def send_verification_email(*, to: str, nombre: str, code: str, link: str) -> None:
     s = get_settings()
-    if not s.SMTP_HOST:
-        raise SmtpNotConfigured(
-            "SMTP_HOST no configurado: no se puede enviar el correo de verificación."
+    host = (s.SMTP_HOST or "").strip()
+    user = (s.SMTP_USER or "").strip()
+    password = s.SMTP_PASSWORD or ""
+    sender = (s.SMTP_FROM or "").strip() or user
+
+    if not host:
+        raise EmailSendError(
+            "SMTP no configurado: completá SMTP_HOST (y SMTP_USER / SMTP_PASSWORD) "
+            "en el .env para enviar el correo de verificación."
+        )
+    if not sender:
+        raise EmailSendError(
+            "Falta SMTP_FROM o SMTP_USER en el .env: no hay remitente para el correo."
         )
 
     msg = EmailMessage()
     msg["Subject"] = "Confirmá tu correo — Bloom Watch RD"
-    msg["From"] = s.SMTP_FROM or s.SMTP_USER
+    msg["From"] = sender
     msg["To"] = to
     msg.set_content(_text(nombre, code, link))
     msg.add_alternative(_html(nombre, code, link), subtype="html")
 
-    if s.SMTP_PORT == 465:
-        # Implicit TLS.
-        with smtplib.SMTP_SSL(
-            s.SMTP_HOST, s.SMTP_PORT, context=ssl.create_default_context(), timeout=20
-        ) as server:
-            if s.SMTP_USER:
-                server.login(s.SMTP_USER, s.SMTP_PASSWORD)
-            server.send_message(msg)
-    else:
-        with smtplib.SMTP(s.SMTP_HOST, s.SMTP_PORT, timeout=20) as server:
-            if s.SMTP_STARTTLS:
-                server.starttls(context=ssl.create_default_context())
-            if s.SMTP_USER:
-                server.login(s.SMTP_USER, s.SMTP_PASSWORD)
-            server.send_message(msg)
+    try:
+        if s.SMTP_PORT == 465:
+            with smtplib.SMTP_SSL(
+                host, s.SMTP_PORT, context=ssl.create_default_context(), timeout=20
+            ) as server:
+                if user:
+                    server.login(user, password)
+                server.send_message(msg)
+        else:
+            with smtplib.SMTP(host, s.SMTP_PORT, timeout=20) as server:
+                if s.SMTP_STARTTLS:
+                    server.starttls(context=ssl.create_default_context())
+                if user:
+                    server.login(user, password)
+                server.send_message(msg)
+    except smtplib.SMTPAuthenticationError as exc:
+        raise EmailSendError(
+            f"El servidor SMTP rechazó las credenciales ({exc.smtp_code}). "
+            "Revisá SMTP_USER / SMTP_PASSWORD (para Gmail usá una 'app password')."
+        ) from exc
+    except smtplib.SMTPException as exc:
+        raise EmailSendError(
+            f"El servidor SMTP rechazó el envío: {exc}. "
+            "Verificá SMTP_USER / SMTP_PASSWORD y que el remitente esté autorizado."
+        ) from exc
+    except OSError as exc:
+        raise EmailSendError(
+            f"No se pudo conectar a {host}:{s.SMTP_PORT} ({exc}). "
+            "Revisá SMTP_HOST / SMTP_PORT y la conexión."
+        ) from exc
 
     logger.info("correo de verificación enviado a %s", to)

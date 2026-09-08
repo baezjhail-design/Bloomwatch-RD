@@ -31,6 +31,10 @@ cd ..
 python main.py
 ```
 
+`main.py` se **re-ejecuta solo** con `backend/.venv` si lo lanzaste con otro
+Python, así que `python main.py` funciona con cualquier intérprete del PATH. Si el
+venv no existe todavía, el mensaje te dice cómo crearlo.
+
 Salida esperada; al final **abre solo el navegador** en `http://localhost:8000`
 (`OPEN_BROWSER=false` lo desactiva para máquinas headless o Docker):
 
@@ -78,8 +82,11 @@ un store local en archivo cuando no — el "sistema de emergencia offline".
 - **Verificación por correo**: código de 6 dígitos + enlace, por SMTP real
   (`SMTP_*` en `.env`). El enlace abre `/email_confirmation.html`. Reenvío con
   cooldown de 5 minutos.
-- Para que el backend escriba en Supabase hace falta la **service_role key**
-  (`SUPABASE_SERVICE_KEY`); sin ella corre en modo local.
+- Para que el backend **escriba** en Supabase hace falta la **service_role key**
+  en `SUPABASE_SERVICE_KEY` (Supabase → Project Settings → API → `service_role`,
+  la marcada como *secret*). La `anon` key no sirve: RLS bloquea toda escritura y
+  `GET /api/health` lo reporta como `persistence.degraded`. Sin la service_role
+  key el acceso corre contra el store local.
 
 La pantalla de acceso aparece **antes** que el dashboard.
 

@@ -18,6 +18,7 @@ path is always `python main.py`.
 """
 from __future__ import annotations
 
+import os
 import shutil
 import socket
 import subprocess
@@ -34,6 +35,9 @@ DIST_DIR = FRONTEND_DIR / "dist"
 INDEX_HTML = DIST_DIR / "index.html"
 SCRIPTS_DIR = ROOT / "scripts"
 SIMULATOR_DIR = ROOT / "simulator"
+VENV_PY = BACKEND_DIR / ".venv" / (
+    "Scripts/python.exe" if os.name == "nt" else "bin/python"
+)
 
 for _p in (BACKEND_DIR, SCRIPTS_DIR, SIMULATOR_DIR):
     if str(_p) not in sys.path:
@@ -53,6 +57,44 @@ def _die(title: str, *hints: str) -> "NoReturn":  # type: ignore[name-defined]
         _say(f"     - {hint}")
     _say()
     raise SystemExit(1)
+
+
+# --- step 0: run under the backend virtualenv --------------------------
+
+def use_backend_venv() -> None:
+    """`python main.py` must run with backend/.venv, which has the dependencies.
+    If we were started with a different interpreter, hand off to the venv one
+    (via subprocess -- os.execv mangles paths with spaces on Windows) and exit
+    with its return code."""
+    try:
+        current = Path(sys.executable).resolve()
+    except Exception:  # noqa: BLE001
+        current = None
+
+    if VENV_PY.is_file():
+        if current == VENV_PY.resolve():
+            return  # already the venv interpreter
+        try:
+            completed = subprocess.run(
+                [str(VENV_PY), str(Path(__file__).resolve()), *sys.argv[1:]]
+            )
+        except KeyboardInterrupt:
+            raise SystemExit(0)
+        raise SystemExit(completed.returncode)
+
+    # No venv on this machine: the current interpreter must have the deps itself.
+    try:
+        import fastapi  # noqa: F401
+        import uvicorn  # noqa: F401
+    except Exception:  # noqa: BLE001
+        _die(
+            "No encuentro el entorno virtual del backend (backend/.venv).",
+            "Crealo una sola vez y volve a correr `python main.py`:",
+            "  cd backend",
+            "  python -m venv .venv",
+            "  .venv\\Scripts\\pip install -r requirements.txt      (Windows)",
+            "  # source .venv/bin/activate && pip install -r requirements.txt   (Linux/Mac)",
+        )
 
 
 # --- step a: frontend build ------------------------------------------------
@@ -186,6 +228,8 @@ def open_browser_when_ready(url: str, host: str, port: int, enabled: bool) -> No
 # --- orchestration -------------------------------------------------------
 
 def main() -> int:
+    use_backend_venv()  # re-execs under backend/.venv if needed; may not return
+
     _say()
     _say("  Bloom Watch RD  -  arranque unico")
     _say("  " + "=" * 46)
@@ -196,6 +240,12 @@ def main() -> int:
 
         from app.core.config import settings
         from app.main import app
+    except ModuleNotFoundError as exc:
+        _die(
+            f"Falta una dependencia del backend: {exc.name}.",
+            "Actualiza el entorno virtual:",
+            "  backend\\.venv\\Scripts\\pip install -r backend\\requirements.txt",
+        )
     except Exception as exc:  # noqa: BLE001
         _die(f"No se pudo cargar la aplicacion: {exc}")
 

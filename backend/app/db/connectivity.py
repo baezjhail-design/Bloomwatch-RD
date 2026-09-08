@@ -12,6 +12,9 @@ online (calls then fail loudly), "auto" actually probes.
 """
 from __future__ import annotations
 
+import base64
+import binascii
+import json
 import socket
 import threading
 import time
@@ -21,6 +24,22 @@ from app.core.config import get_settings
 
 _PROBE_TIMEOUT_S = 1.5
 _CACHE_TTL_S = 15.0
+
+
+def _jwt_role(token: str) -> str | None:
+    """Best-effort read of the `role` claim of a Supabase key (a JWT)."""
+    try:
+        payload = token.split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        return json.loads(base64.urlsafe_b64decode(payload)).get("role")
+    except (IndexError, ValueError, binascii.Error):
+        return None
+
+
+def key_can_write() -> bool:
+    """True only when the effective Supabase key is a service_role key. An anon
+    key is blocked by RLS on every write, so the account store must run local."""
+    return _jwt_role(get_settings().supabase_key_effective) == "service_role"
 
 _lock = threading.Lock()
 _cached_online: bool | None = None
@@ -50,9 +69,14 @@ def _compute() -> tuple[bool, str]:
     host = urlparse(settings.SUPABASE_URL).hostname or ""
     if not host:
         return False, "SUPABASE_URL invalida"
-    if _probe(host):
-        return True, "Supabase alcanzable"
-    return False, "Supabase no responde (modo offline temporal)"
+    if not _probe(host):
+        return False, "Supabase no responde (modo offline temporal)"
+    if not key_can_write():
+        return False, (
+            "la key de Supabase es anon: RLS bloquea la escritura. "
+            "Pegá la service_role key en SUPABASE_SERVICE_KEY."
+        )
+    return True, "Supabase alcanzable"
 
 
 def online() -> bool:

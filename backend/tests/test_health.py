@@ -18,6 +18,9 @@ def test_health_returns_200():
 
 def test_health_payload_identifies_the_service():
     body = client.get("/api/health").json()
-    assert body["status"] == "ok"
+    # "degraded" is a valid steady state (e.g. Supabase reachable but keyed only
+    # with the anon key); the service is still up either way.
+    assert body["status"] in ("ok", "degraded")
     assert body["service"] == "bloom-watch-rd"
     assert "demo_mode" in body
+    assert body["persistence"]["backend"] in ("supabase", "local")
