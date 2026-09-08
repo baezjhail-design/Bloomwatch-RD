@@ -49,11 +49,13 @@ class DemoRemoteProvider:
     def _reading(self, zona_id: str, day_idx: int, ts: datetime) -> LecturaRemota:
         dry_days = world.days_since_irrigation(zona_id, day_idx)
         season = world.seasonal(day_idx)
+        stress = world.zone_stress_level(zona_id)   # 0 for most zones
 
         humedad = (
             46.0
             - 3.0 * dry_days                       # inverse correlation with dryness
             + 2.0 * season
+            - 13.0 * stress                        # chronic-problem zones run drier
             + world.noise(zona_id, day_idx, "humedad", 2.0)
         )
 
@@ -62,6 +64,7 @@ class DemoRemoteProvider:
             + world.zone_ndvi_trend_per_day(zona_id) * day_idx   # per-zone trend
             + 0.03 * season
             - 0.015 * max(0, dry_days - 3)          # mild water-stress penalty
+            - 0.17 * stress                         # chronic-problem zones look worse
             + world.noise(zona_id, day_idx, "ndvi", 0.015)
         )
 

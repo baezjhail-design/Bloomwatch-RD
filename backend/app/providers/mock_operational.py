@@ -88,7 +88,7 @@ class MockOperationalProvider:
             "riego_disparado": False,
             "canal": "mock-operational",
             "detalle": (
-                "Senal entregada al sistema externo. La ejecucion la decide un "
+                "Señal entregada al sistema externo. La ejecución la decide un "
                 "profesional humano."
             ),
         }

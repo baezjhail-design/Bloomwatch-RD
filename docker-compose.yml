@@ -1,0 +1,23 @@
+# Purpose: Backup launch path for Bloom Watch RD. Wraps the same single-process
+#          app the host runs with `python main.py`. On a clean machine:
+#              docker compose up --build
+#          then open http://localhost:8000
+# Inputs:  the Dockerfile at the repo root.
+# Outputs: one container "bloomwatch" serving frontend + API + simulator on :8000.
+#
+# Plan A is always `python main.py`. This is Plan B.
+
+services:
+  bloomwatch:
+    build: .
+    image: bloomwatch-rd:demo
+    container_name: bloomwatch-rd
+    ports:
+      - "8000:8000"
+    environment:
+      # Fail-safe demo: no Supabase, no internet, no hardware required.
+      DEMO_MODE: "true"
+      DEMO_FREEZE_CLOCK: "true"
+      RUN_SIMULATOR: "true"
+      OPEN_BROWSER: "false"
+    restart: unless-stopped

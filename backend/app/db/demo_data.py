@@ -15,19 +15,31 @@ from app.models import Coordenada, EventoOperativo, LecturaRemota, Predio, Zona
 
 DEMO_PREDIO_ID = "demo-predio"
 
-# Fixed reference instant for every generated series (UTC). Not "now" on purpose.
-DEMO_EPOCH = datetime(2026, 9, 1, 12, 0, tzinfo=timezone.utc)
-DEMO_DAYS = 14
+# Fixed reference instant for every generated series (UTC). Not "now" on purpose:
+# it sits 30 days before app.core.clock.DEMO_NOW so a frozen demo always has a
+# full month of history behind it.
+DEMO_EPOCH = datetime(2026, 8, 16, 12, 0, tzinfo=timezone.utc)
+DEMO_DAYS = 30
 
 _GRID_COLUMNS = "ABCDEF"          # 6 columns -> A..F
 _GRID_ROWS = 4                    # 4 rows    -> 1..4
-_ORIGIN = Coordenada(lat=19.0000, lon=-70.5000)   # north-west corner of the grid
-_GRID_STEP_DEG = 0.0015          # ~165 m per cell side
-_ZONA_SUPERFICIE_HA = 2.0
+# North-west corner of the grid, in the Cibao tobacco belt near Villa González
+# (Santiago province, Dominican Republic).
+_ORIGIN = Coordenada(lat=19.4200, lon=-70.7800)
+_GRID_STEP_DEG = 0.0019          # ~205 m per cell side -> ~3.5 ha per zone
+_ZONA_SUPERFICIE_HA = 3.5
+
+
+def zona_id_for_codigo(codigo: str, predio_id: str = DEMO_PREDIO_ID) -> str:
+    """
+    Resolve a grid label ("B2") to a zona id. This is the demo convention; with a
+    real database this becomes a lookup in the `zona` table by (predio_id, codigo).
+    """
+    return f"{predio_id}-{codigo.strip().lower()}"
 
 
 def _zona_id(codigo: str) -> str:
-    return f"{DEMO_PREDIO_ID}-{codigo.lower()}"
+    return zona_id_for_codigo(codigo)
 
 
 def _zona_polygon(fila: int, columna: int) -> list[Coordenada]:
@@ -45,7 +57,7 @@ def _zona_polygon(fila: int, columna: int) -> list[Coordenada]:
 
 
 def build_demo_predio() -> Predio:
-    """A 6x4 demo farm (zones A1..F4), 2 ha per zone, 48 ha total."""
+    """A 6x4 demo tobacco farm (zones A1..F4), 3.5 ha per zone, 84 ha total."""
     zonas: list[Zona] = []
     for fila in range(_GRID_ROWS):
         for columna, letter in enumerate(_GRID_COLUMNS):
@@ -63,11 +75,11 @@ def build_demo_predio() -> Predio:
             )
     return Predio(
         id=DEMO_PREDIO_ID,
-        nombre="Finca Demo BloomWatch RD",
+        nombre="Finca Demo Tabacalera BloomWatch RD",
         ubicacion=_ORIGIN,
         superficie_ha=round(_ZONA_SUPERFICIE_HA * len(zonas), 2),
-        cultivo="banano",
-        fecha_siembra=date(2025, 11, 15),
+        cultivo="tabaco",
+        fecha_siembra=date(2025, 11, 10),
         zonas=zonas,
     )
 

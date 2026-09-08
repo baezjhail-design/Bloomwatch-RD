@@ -45,17 +45,44 @@ def timestamp_for_day(day_idx: int, hour: int = 12) -> datetime:
     return WORLD_EPOCH + timedelta(days=day_idx, hours=hour)
 
 
+# Per-zone chronic condition for the 24-zone demo grid (A1..F4), keyed by demo
+# zona id (predio id + lowercased grid code). The spread is deliberately uneven
+# so a live demo shows a believable map: most zones healthy, a handful under
+# watch, a few in real trouble. Values are a 0..1 "stress" that pushes soil
+# moisture and NDVI down; zones absent from the map read as 0.0 (healthy) and
+# still drift on their own through irrigation timing and noise.
+_ZONE_CONDITION: dict[str, float] = {
+    # in real trouble -- these also fall onto the sparse irrigation schedule
+    "demo-predio-c2": 1.00,   # poor drainage: waterlogs, then bakes
+    "demo-predio-e3": 0.92,   # thin soil, low water-holding capacity
+    "demo-predio-a4": 0.48,   # headland compaction, chronically under-watered
+    # under watch
+    "demo-predio-b3": 0.44,   # a low spot that drains unevenly, thin canopy
+    "demo-predio-c4": 0.40,   # shaded by a treeline, slow canopy
+    "demo-predio-d2": 0.38,   # mild salinity
+    "demo-predio-e4": 0.35,   # sandy patch
+    "demo-predio-d1": 0.30,   # slight slope, run-off
+}
+
+
+def zone_stress_level(zona_id: str) -> float:
+    """0.0 for a healthy zone; up to ~1.0 for the chronic-problem demo zones."""
+    return _ZONE_CONDITION.get(zona_id, 0.0)
+
+
 def irrigation_schedule(zona_id: str) -> list[int]:
     """
     Day indices on which the external system irrigated this zone. Roughly every
-    3-5 days, with a per-zone starting offset and jitter. Deterministic.
+    3-5 days (4-7 for a chronically stressed zone), with a per-zone starting
+    offset and jitter. Deterministic.
     """
     generator = rng(f"{zona_id}|irrigation")
+    low, high = (5, 8) if zone_stress_level(zona_id) > 0.5 else (3, 5)
     days: list[int] = []
     day = _SCHEDULE_FROM_DAY + generator.randint(0, 3)
     while day <= _SCHEDULE_TO_DAY:
         days.append(day)
-        day += generator.randint(3, 5)
+        day += generator.randint(low, high)
     return days
 
 
