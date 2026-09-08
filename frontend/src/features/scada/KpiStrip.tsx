@@ -12,13 +12,14 @@ import type { PredioKpis } from '@/lib/types'
 
 interface KpiStripProps {
   kpis: PredioKpis | undefined
+  predioNombre?: string
   isLoading: boolean
   error: unknown
 }
 
-export function KpiStrip({ kpis, isLoading, error }: KpiStripProps) {
+export function KpiStrip({ kpis, predioNombre, isLoading, error }: KpiStripProps) {
   return (
-    <Panel index="00" title="Predio · Finca Demo BloomWatch RD">
+    <Panel index="00" title={`Predio · ${predioNombre ?? 'sin nombre'}`}>
       <QueryState isLoading={isLoading} error={error}>
         {kpis && (
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">

@@ -23,18 +23,25 @@ import { HistoryFilters } from './HistoryFilters'
 import { IrrigationChart } from './IrrigationChart'
 import { TrendChart } from './TrendChart'
 
-function isoDaysAgo(days: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() - days)
+function isoDaysBefore(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() - days)
   return d.toISOString().slice(0, 10)
 }
 
 export function HistoryPage() {
-  const [desde, setDesde] = useState(() => isoDaysAgo(14))
-  const [hasta, setHasta] = useState(() => isoDaysAgo(0))
+  const [range, setRange] = useState<{ desde: string; hasta: string } | null>(null)
   const [selected, setSelected] = useState<string[]>([])
 
   const grid = useScadaGrid()
+
+  // Anchor the default window to the backend's clock (frozen in the demo), not
+  // the browser's, so the screen is never empty and looks identical every run.
+  const anchor = (grid.data?.generado_en ?? new Date().toISOString()).slice(0, 10)
+  const desde = range?.desde ?? isoDaysBefore(anchor, 14)
+  const hasta = range?.hasta ?? anchor
+  const setDesde = (v: string) => setRange({ desde: v, hasta })
+  const setHasta = (v: string) => setRange({ desde, hasta: v })
   const allCodes = useMemo(
     () =>
       [...(grid.data?.zonas ?? [])]

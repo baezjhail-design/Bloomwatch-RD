@@ -38,7 +38,12 @@ export function ScadaPage() {
 
   return (
     <div className="flex flex-col gap-3.5">
-      <KpiStrip kpis={kpis.data} isLoading={kpis.isLoading} error={kpis.error} />
+      <KpiStrip
+        kpis={kpis.data}
+        predioNombre={grid.data?.predio_nombre}
+        isLoading={kpis.isLoading}
+        error={kpis.error}
+      />
 
       <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Panel

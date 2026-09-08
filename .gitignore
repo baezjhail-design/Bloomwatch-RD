@@ -12,10 +12,11 @@ venv/
 .mypy_cache/
 *.egg-info/
 
-# Frontend (Phase 6)
+# Frontend
 node_modules/
-frontend/dist/
 frontend/.vite/
+# frontend/dist/ is committed on purpose: `python main.py` must work on a clean
+# machine with no Node and no internet (Phase 8 acceptance criterion).
 
 # Impeccable design workflow — keep config, drop transient review/build artifacts
 .impeccable/review/

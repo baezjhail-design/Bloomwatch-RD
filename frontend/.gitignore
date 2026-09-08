@@ -8,9 +8,10 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-dist
 dist-ssr
 *.local
+# 'dist' is intentionally NOT ignored: the compiled build is committed so
+# `python main.py` runs offline on a clean machine (Phase 8).
 
 # Editor directories and files
 .vscode/*

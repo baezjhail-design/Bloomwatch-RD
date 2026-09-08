@@ -95,9 +95,20 @@ export interface Recomendacion {
   descartada_en: string | null
 }
 
+export interface AcuseSistemaExterno {
+  status: string
+  recomendacion_id: string
+  zona_id: string
+  recibido_en: string
+  accion_ejecutada: boolean
+  riego_disparado: boolean
+  canal: string
+  detalle: string
+}
+
 export interface AprobacionResultado {
   recomendacion: Recomendacion
-  acuse: Record<string, unknown>
+  acuse: AcuseSistemaExterno
 }
 
 export interface IntervaloPrediccion {

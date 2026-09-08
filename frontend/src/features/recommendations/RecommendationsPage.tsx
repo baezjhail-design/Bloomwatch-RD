@@ -6,18 +6,19 @@
  *          approve / discard mutations.
  * Outputs: The AI Recommendations screen.
  */
+import { CheckCircle2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { Panel } from '@/components/ui/Panel'
-import { QueryState } from '@/components/ui/QueryState'
-import type { Estado } from '@/components/ui/StatusChip'
 import {
   useApproveRecomendacion,
   useDiscardRecomendacion,
   useRecomendaciones,
 } from '@/hooks/useRecomendaciones'
 import { useScadaGrid } from '@/hooks/useScada'
-import type { Recomendacion } from '@/lib/types'
+import { Panel } from '@/components/ui/Panel'
+import { QueryState } from '@/components/ui/QueryState'
+import type { Estado } from '@/components/ui/StatusChip'
+import { codigoFromZonaId, type Recomendacion } from '@/lib/types'
 
 import { ApproveDialog } from './ApproveDialog'
 import { RecommendationCard } from './RecommendationCard'
@@ -86,6 +87,29 @@ export function RecommendationsPage() {
           ))}
         </div>
       </QueryState>
+
+      {approve.isSuccess && approve.data && (
+        <Panel index="✓" title="Entregada al sistema de riego externo">
+          <div className="flex items-start gap-2.5">
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" strokeWidth={2} />
+            <div className="text-[12.5px] text-ink-2">
+              <p>
+                Zona{' '}
+                <span className="mono font-bold text-ink">
+                  {codigoFromZonaId(approve.data.acuse.zona_id)}
+                </span>{' '}
+                · señal recibida por el sistema externo (canal{' '}
+                <span className="mono">{approve.data.acuse.canal}</span>).
+              </p>
+              <p className="mt-1 text-ink-3">
+                {approve.data.acuse.detalle} Sin acción sobre el terreno:
+                acción ejecutada = {String(approve.data.acuse.accion_ejecutada)}, riego
+                disparado = {String(approve.data.acuse.riego_disparado)}.
+              </p>
+            </div>
+          </div>
+        </Panel>
+      )}
 
       {mantener > 0 && (
         <Panel index="·" title="Sin acción recomendada">

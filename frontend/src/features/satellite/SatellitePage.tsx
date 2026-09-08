@@ -29,7 +29,7 @@ import { TerrainDrawMap } from './TerrainDrawMap'
 
 type LatLng = [number, number]
 type View = 'esquematica' | 'satelital'
-const CROPS = ['banano', 'cafe', 'aguacate', 'arroz']
+const CROPS = ['tabaco', 'banano', 'cafe', 'aguacate', 'arroz']
 
 /** [lat,lng] vertices -> GeoJSON ring [[lon,lat],...]. */
 function toRing(vertices: LatLng[]): Ring {
