@@ -66,6 +66,7 @@ export function LoginForm({ onAuthed, onNeedsVerify, onRegister }: Props) {
       <Button
         type="submit"
         variant="primary"
+        ripple
         className="mt-1 w-full py-2.5 text-[13px]"
         disabled={login.isPending}
       >

@@ -7,6 +7,7 @@
  */
 import type { ReactNode } from 'react'
 
+import './access.css'
 import { AuthProvider } from './AuthProvider'
 import { AuthScreen } from './AuthScreen'
 import { useAuth } from './useAuth'

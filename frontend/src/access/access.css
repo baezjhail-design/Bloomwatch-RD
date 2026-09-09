@@ -1,0 +1,208 @@
+/*
+ * Purpose: Motion system for the pre-dashboard access screen — the drifting
+ *          field backdrop, the frosted instrument, and the seven per-phrase SVG
+ *          vignettes. Kept out of index.css so the auth surface owns its own
+ *          animation vocabulary without weighing on the dashboard.
+ * Inputs:  class hooks from AuthBackdrop / AuthScreen / BlueprintPanel / Vignette.
+ * Outputs: keyframes + .bw-* animation utilities. Everything collapses to a
+ *          static resting frame under prefers-reduced-motion.
+ */
+
+/* ---- backdrop ---------------------------------------------------------- */
+.bw-drift {
+  will-change: transform;
+  animation: bw-drift 120s ease-in-out infinite alternate;
+}
+@keyframes bw-drift {
+  0% { transform: scale(1.06) translate3d(-1.4%, -1%, 0); }
+  100% { transform: scale(1.12) translate3d(1.6%, 1.1%, 0); }
+}
+.bw-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 150px 150px;
+}
+
+/* ---- instrument ------------------------------------------------------- */
+.bw-tilt { transition: transform 0.28s var(--ease); transform-style: preserve-3d; }
+.bw-floaty { animation: bw-floaty 9s ease-in-out infinite; }
+@keyframes bw-floaty {
+  0%, 100% { transform: translateY(-4px); }
+  50% { transform: translateY(4px); }
+}
+.bw-rise { animation: bw-rise 0.36s var(--ease); }
+@keyframes bw-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- vignette cross-fade -------------------------------------------- */
+.bw-vig { --vs: 1; }
+.bw-vig:hover { --vs: 0.5; }
+.bw-scene {
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.42s var(--ease), transform 0.42s var(--ease);
+}
+.bw-scene--on { opacity: 1; transform: none; }
+
+/* ---- shared flow dot ---------------------------------------------- */
+.bw-particle { offset-rotate: 0deg; animation: bw-flow calc(1.5s * var(--vs)) linear infinite; }
+.bw-particle.p1 { offset-path: path('M 122 95 h 56'); }
+.bw-particle.p2 { offset-path: path('M 122 95 h 56'); animation-delay: 0.5s; }
+.bw-particle.p3 { offset-path: path('M 122 95 h 56'); animation-delay: 1s; }
+@keyframes bw-flow { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+/* ---- scene 1 · zonas medidas ------------------------------------- */
+.bw-z { animation: bw-zp calc(2.4s * var(--vs)) var(--ease) infinite; transform-box: fill-box; transform-origin: center; }
+.bw-z2 { animation-delay: 0.3s; }
+.bw-z3 { animation-delay: 0.6s; }
+@keyframes bw-zp {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+.bw-scan { animation: bw-scan calc(3.4s * var(--vs)) ease-in-out infinite; }
+@keyframes bw-scan {
+  0% { transform: translateX(38px); opacity: 0; }
+  14% { opacity: 0.95; }
+  86% { opacity: 0.95; }
+  100% { transform: translateX(292px); opacity: 0; }
+}
+
+/* ---- scene 2 · modelo → profesional ---------------------------- */
+.bw-chk {
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bw-chk calc(2.4s * var(--vs)) var(--ease) infinite;
+}
+@keyframes bw-chk {
+  0% { stroke-dashoffset: 34; }
+  26% { stroke-dashoffset: 0; transform: scale(1); }
+  62% { transform: scale(1); }
+  72% { transform: scale(1.16); }
+  82% { transform: scale(1); }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* ---- scene 3 · satélite + sensor ------------------------------- */
+.bw-orb { animation: bw-spin calc(13s * var(--vs)) linear infinite; transform-origin: 160px 86px; }
+@keyframes bw-spin { to { transform: rotate(360deg); } }
+.bw-ping { animation: bw-ping calc(1.9s * var(--vs)) ease-out infinite; }
+.bw-ping.p2 { animation-delay: 0.95s; }
+@keyframes bw-ping {
+  0% { r: 3; opacity: 0.9; }
+  100% { r: 26; opacity: 0; }
+}
+.bw-beamdot { offset-path: path('M 198 98 L 152 150'); offset-rotate: 0deg; animation: bw-flow calc(1.2s * var(--vs)) linear infinite; }
+
+/* ---- scene 4 · riesgo 48 h ----------------------------------- */
+.bw-sweep { animation: bw-spin calc(3.8s * var(--vs)) linear infinite; transform-origin: 150px 150px; }
+.bw-arc {
+  stroke-dasharray: 150;
+  stroke-dashoffset: 150;
+  animation: bw-arc calc(3.8s * var(--vs)) var(--ease) infinite;
+}
+@keyframes bw-arc {
+  0% { stroke-dashoffset: 150; }
+  55%, 100% { stroke-dashoffset: 0; }
+}
+.bw-fcdot { offset-path: path('M 58 168 q 40 -8 60 6 q 30 22 70 -2 q 28 -18 68 -28'); offset-rotate: 0deg; animation: bw-flow calc(2.6s * var(--vs)) ease-in-out infinite; }
+.bw-warn { transform-box: fill-box; transform-origin: center; animation: bw-warn calc(3.8s * var(--vs)) ease-in-out infinite; }
+@keyframes bw-warn {
+  0%, 55% { opacity: 0; transform: scale(0.6); }
+  70% { opacity: 1; transform: scale(1); }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---- scene 5 · amanecer en la app --------------------------- */
+.bw-sunrise { transform-box: fill-box; transform-origin: center; animation: bw-sunrise calc(3.8s * var(--vs)) ease-in-out infinite; }
+@keyframes bw-sunrise {
+  0% { transform: translateY(30px); opacity: 0.15; }
+  45% { opacity: 1; }
+  100% { transform: translateY(-2px); opacity: 1; }
+}
+.bw-sray { animation: bw-sray calc(3.8s * var(--vs)) ease-in-out infinite; }
+@keyframes bw-sray {
+  0%, 40% { opacity: 0; }
+  70% { opacity: 0.85; }
+  100% { opacity: 0.4; }
+}
+.bw-appchk { stroke-dasharray: 22; stroke-dashoffset: 22; animation: bw-appchk calc(3.8s * var(--vs)) var(--ease) infinite; }
+@keyframes bw-appchk {
+  0%, 60% { stroke-dashoffset: 22; }
+  80%, 100% { stroke-dashoffset: 0; }
+}
+
+/* ---- scene 6 · de la corazonada al dato -------------------- */
+.bw-q { transform-box: fill-box; transform-origin: center; animation: bw-q calc(4.2s * var(--vs)) ease-in-out infinite; }
+.bw-q2 { animation-delay: 0.25s; }
+.bw-q3 { animation-delay: 0.5s; }
+@keyframes bw-q {
+  0%, 14% { opacity: 0.85; transform: translateY(0); }
+  40%, 100% { opacity: 0; transform: translateY(-8px); }
+}
+.bw-trend { stroke-dasharray: 190; stroke-dashoffset: 190; animation: bw-trend calc(4.2s * var(--vs)) ease-in-out infinite; }
+@keyframes bw-trend {
+  0%, 22% { stroke-dashoffset: 190; }
+  72%, 100% { stroke-dashoffset: 0; }
+}
+.bw-pin { transform-box: fill-box; transform-origin: center bottom; animation: bw-pin calc(4.2s * var(--vs)) ease-in-out infinite; }
+@keyframes bw-pin {
+  0%, 66% { opacity: 0; transform: translateY(-16px); }
+  80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- scene 7 · persona + modelo --------------------------- */
+.bw-lp, .bw-rp { stroke-dasharray: 160; stroke-dashoffset: 160; animation: bw-mdraw calc(4s * var(--vs)) ease-in-out infinite; }
+.bw-rp { animation-delay: 0.12s; }
+@keyframes bw-mdraw {
+  0%, 10% { stroke-dashoffset: 160; }
+  55%, 100% { stroke-dashoffset: 0; }
+}
+.bw-mhead { transform-box: fill-box; transform-origin: center; animation: bw-mhead calc(4s * var(--vs)) ease-in-out infinite; }
+@keyframes bw-mhead {
+  0%, 55% { opacity: 0.5; }
+  68% { opacity: 1; transform: scale(1.25); }
+  80% { transform: scale(1); }
+  100% { opacity: 1; }
+}
+.bw-merge { opacity: 0; animation: bw-merge calc(4s * var(--vs)) ease-in-out infinite; }
+@keyframes bw-merge {
+  0%, 56% { opacity: 0; }
+  70% { opacity: 1; stroke-width: 4.5; }
+  84% { stroke-width: 2.6; }
+  100% { opacity: 1; }
+}
+
+/* ---- button ripple ---------------------------------------------- */
+.bw-ripple {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  animation: bw-ripple 0.58s var(--ease) forwards;
+}
+@keyframes bw-ripple {
+  to { transform: translate(-50%, -50%) scale(12); opacity: 0; }
+}
+
+/* ---- reduced motion: freeze on a legible resting frame --------- */
+@media (prefers-reduced-motion: reduce) {
+  .bw-drift, .bw-floaty, .bw-tilt, .bw-rise, .bw-scene,
+  .bw-particle, .bw-z, .bw-scan, .bw-chk, .bw-orb, .bw-ping, .bw-beamdot,
+  .bw-sweep, .bw-arc, .bw-fcdot, .bw-warn, .bw-sunrise, .bw-sray, .bw-appchk,
+  .bw-q, .bw-trend, .bw-pin, .bw-lp, .bw-rp, .bw-mhead, .bw-merge, .bw-ripple {
+    animation: none !important;
+    transition: none !important;
+  }
+  .bw-chk, .bw-arc, .bw-appchk, .bw-trend, .bw-lp, .bw-rp { stroke-dashoffset: 0; }
+  .bw-warn, .bw-pin, .bw-merge { opacity: 1; }
+  .bw-q { opacity: 0; }
+  .bw-scene--on { opacity: 1; transform: none; }
+}

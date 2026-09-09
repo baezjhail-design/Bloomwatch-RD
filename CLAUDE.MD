@@ -27,6 +27,7 @@ predice y recomienda**. El sistema externo ejecuta el riego.
   confianza. Y nunca ejecuta nada.
 - Nada de secretos hardcodeados. Todo por variables de entorno.
 - Cada fase debe dejar tests que pasen antes de darse por cerrada.
+- Para ahorrar tiempo y tokens solo corre los tests que sean necesarios, relacionados a los archivos modificados. Solo cambia esto si en el prompt te especifico con detalle que corras todos los tests.
 
 ## Convenciones de código
 
@@ -47,20 +48,39 @@ predice y recomienda**. El sistema externo ejecuta el riego.
 - Sin código muerto y sin cosas guardadas "por si acaso".
 - Commits chicos y frecuentes con mensaje descriptivo: agentes editan este
   filesystem y el revert rápido importa.
-- **No se sube nada a GitHub sin autorización explícita de Jhail.** `origin/main`
-  tiene un proyecto viejo no relacionado; el trabajo real está solo en local.
+- **No se sube nada a GitHub sin autorización explícita de Jhail**, cada vez.
+  `origin/main` (repo `baezjhail-design/Bloomwatch-RD`) ya tiene hasta
+  `PHASE 8.1 COMPLETE` (`00699e2`). Commitear el backend está permitido desde la
+  Fase 8.1; el push sigue necesitando su visto bueno explícito.
+- **Cuentas y PII.** Las contraseñas se guardan solo como hash Argon2id
+  (irreversible), nunca cifradas. El correo y el teléfono se guardan cifrados en
+  reposo con AES-256-GCM (`ACCESS_ENCRYPTION_KEY`). El correo además lleva un
+  hash HMAC-SHA256 para poder buscarlo sin descifrar.
 
 ## Estructura del monorepo
 
 ```
+main.py         ENTREGABLE. `python main.py` levanta TODO en un proceso y un
+                puerto. Se re-ejecuta solo bajo backend/.venv si lo lanzaste con
+                otro intérprete; siembra la demo, arranca el simulador en un
+                thread, levanta uvicorn y abre el navegador (OPEN_BROWSER).
 backend/
   app/
     api/        routers FastAPI por dominio (validan y delegan)
-      health.py         GET /api/health
+      health.py         GET /api/health  (incluye persistence.{backend,online,degraded})
       providers.py      GET /api/providers
       telemetry.py      ingesta ESP32 + config + última lectura por zona
       scada.py          grid, KPIs, detalle de zona, alertas
       inteligencia.py   predicción, recomendación y aprobación
+      mapa.py           GET /api/mapa/zonas-verdes  (parcelas vegetadas candidatas)
+    access/     login / registro de agricultores (Fase 8.1) — subsistema propio
+      crypto.py     Argon2id (password) · AES-256-GCM (PII) · HMAC (lookup) · token de enlace
+      store.py      LocalAccountStore (JSON) · SupabaseAccountStore · ResilientAccountStore (failover)
+      service.py    orquesta register / verify / resend / login / logout / me
+      router.py     /api/access/*  +  errores tipados → códigos HTTP
+      email.py      correo de verificación por SMTP real; errores → 503 accionable
+      models.py     Cuenta (PII cifrada) · CuentaPublica · Empresa · requests
+      tokens.py     códigos de 6 dígitos (TTL 15 min, cooldown 5 min) + sesiones bearer
     services/   lógica de negocio
       telemetry_service.py       payload de dispositivo → LecturaRemota (fuente="sensor")
       device_registry.py         cache en memoria: última señal/batería/zona por dispositivo
@@ -69,109 +89,132 @@ backend/
       alert_service.py           EstadoZona → Alerta, con anti-spam de 30 min
       scada_service.py           arma ScadaGrid / ZonaDetalle / PredioKpis en una pasada
       recommendation_service.py  construye Recomendacion + traza de aprobación (garantía de producto)
+      mapa_service.py            muestrea el viewport → zonas verdes con NDVI ≥ 0.42
     ml/         capa predictiva (modelos lineales; interpretables, sin GPU)
-      forecast.py    humedad a 6/12/24 h y score a 3/7 d (Ridge)
-      risk.py        P(crítico en 48 h) — LogisticRegression con fallback heurístico
-      artifacts/     modelos serializados con joblib (risk_critico_48h.joblib)
-      neural/README.md   plan de migración a LSTM — NO implementado, es solo la nota de decisión
-    models/     modelos Pydantic de dominio
+      forecast.py       humedad a 6/12/24 h y score a 3/7 d (Ridge)
+      risk.py           P(crítico en 48 h) — pasa por get_model("risk"), fallback heurístico
+      model_bundle.py   get_model("risk"|"recomendacion"|"alerta") → .joblib si existe, si no None
+      features.py       FEATURE_SPEC + build_features(): fusiona telemetría ESP32 + satélite + eventos
+      MODEL_CONTRACT.md forma del artefacto que espera el seam
+      artifacts/        modelos serializados con joblib (risk_critico_48h.joblib)
+      neural/README.md  plan de migración a LSTM — NO implementado, es solo la nota de decisión
+    models/     modelos Pydantic de dominio (+ mapa.py, telemetry.py, scada.py, prediccion.py)
     providers/  interfaces (base.py) + factory + demo deterministas + stubs reales
     db/         cliente Supabase, schema.sql, repositorios (modo DEMO en memoria)
-    core/       config y settings
-    main.py     ÚNICO punto de entrada del producto
-  tests/        70 tests, verdes
-  requirements.txt
-frontend/       React + Vite (Fase 6, en diseño)
-simulator/      esp32_simulator.py — N dispositivos ESP32 simulados (stdlib)
-scripts/        train_models.py — entrena el clasificador de riesgo
-docs/           HARDWARE.md + documentación por fase
+      connectivity.py   ¿se puede escribir en Supabase ahora? probe + rol del JWT (service_role)
+    core/       config, settings y el reloj de análisis (clock.py, congelable en demo)
+    main.py     app ASGI (API + build de React con catch-all SPA). La importa el main.py de la raíz.
+  tests/        106 tests, verdes
+  requirements.txt   + argon2-cffi, cryptography, email-validator
+frontend/       React 19 + Vite + TS + Tailwind v4 + TanStack Query + react-router 7
+  src/access/   pantalla de acceso (gate antes del dashboard) — ver Fase 8.1 / 8.2
+  src/features/cropmap/   mapa de cultivos (Leaflet + Esri) — reemplaza "Vista satelital"
+  dist/         build versionado, para que `python main.py` corra sin Node
+  scripts/      e2e.mjs (flujo completo) · e2e-access.mjs (registro→verificación→dashboard)
+simulator/      esp32_simulator.py — N dispositivos ESP32 simulados (stdlib); start_in_thread()
+scripts/        seed_demo.py (dataset de demo) · train_models.py (clasificador de riesgo)
+docs/           HARDWARE.md · INTEGRACION.md (contrato) · screenshots/
+.env.example    todos los slots de config (placeholders). `.env` real nunca se sube.
 ```
 
 ## Punto de entrada
 
-`backend/app/main.py` es el único punto de entrada de todo el producto. Registra
-los routers `health`, `providers`, `telemetry`, `scada`, `inteligencia`.
+`main.py` en la **raíz del monorepo** es el entregable: `python main.py` levanta
+todo el producto en un proceso y un puerto (build de React en `/` con catch-all
+SPA, API en `/api`, siembra de demo, simulador en un thread, apertura del
+navegador). Se **re-ejecuta solo bajo `backend/.venv`** si lo lanzaste con otro
+Python (por `subprocess`, no `os.execv` — las rutas con espacios de Windows).
+`Ctrl+C` apaga todo sin dejar procesos. Errores accionables, no stacktraces.
 
-- Como librería ASGI: `uvicorn app.main:app --reload` (desde `backend/`).
-- Como script: `python app/main.py` (levanta uvicorn en `0.0.0.0:8000`).
-- Sirve el build del frontend en `/` **solo si** existe `frontend/dist`
-  (se completa en Fase 9).
+`backend/app/main.py` es la app ASGI que ese lanzador importa. Registra los
+routers `health`, `providers`, `telemetry`, `scada`, `inteligencia`, `mapa` y
+`access`. Para desarrollo del backend suelto: `uvicorn app.main:app --reload`
+desde `backend/`.
 
-## Cómo levantar el backend
+## Cómo levantar el producto
 
 ```bash
-cd backend
-python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt      # Windows
-uvicorn app.main:app --reload
+cd backend && python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt      # Windows
+cd .. && python main.py                             # abre http://localhost:8000
 ```
 
-Health check: `GET http://localhost:8000/api/health` → `200`.
-Simulador de campo: `python simulator/esp32_simulator.py --devices 6 --interval 5`.
+Health check: `GET http://localhost:8000/api/health` → `200`
+(`status` puede ser `"ok"` o `"degraded"`; `degraded` es un estado válido —
+p. ej. Supabase alcanzable pero con anon key).
 
 ## Cómo correr los tests
 
 ```bash
 cd backend
-.venv/Scripts/pytest
+.venv\Scripts\pytest                       # 106 tests
+.venv\Scripts\pytest tests/test_access.py  # solo lo relacionado a un cambio
 ```
 
-Verde obligatorio antes de cerrar cualquier fase. Estado actual: **70 pasando**.
+Regla de Jhail: **por defecto corré solo los tests relacionados a los archivos
+que tocaste**, no la suite entera. Reservá un `pytest` completo para el cierre de
+una fase, un commit que va a GitHub, o cuando lo pida explícitamente.
 
 ## Configuración
 
-Variables en `.env` (raíz del monorepo, copiado de `.env.example`):
-`SUPABASE_URL`, `SUPABASE_KEY`, `ENV`, `DEMO_MODE` (bool, default `True`),
-`DEVICE_KEYS` (claves del header `X-Device-Key`, separadas por coma).
+`.env` en la raíz del monorepo, copiado de `.env.example` (que tiene **todos** los
+slots con placeholders). Ningún secreto vive en el código. Claves:
 
-`DEMO_MODE=True` hace que el producto sirva datos de muestra deterministas para
-que una demo en vivo nunca dependa de servicios externos ni de la conectividad
-del campo.
+| Variable | Para qué |
+|---|---|
+| `SUPABASE_URL` / `SUPABASE_KEY` | proyecto Supabase + anon key (RLS) |
+| `SUPABASE_SERVICE_KEY` | **service_role key** (secret). Sin ella el backend **no puede escribir** en Supabase (RLS 42501) y cae al store local |
+| `DB_MODE` | `auto` (Supabase con conexión, local si no) · `local` · `supabase` |
+| `ENV` | `development` \| `staging` \| `production` |
+| `DEMO_MODE` | `true` (default): datos de muestra deterministas. Las **cuentas** usan siempre la persistencia real |
+| `DEMO_FREEZE_CLOCK` | `true` (default): congela el "ahora" del análisis para que la demo se vea igual siempre |
+| `RUN_SIMULATOR` | `true` (default): `python main.py` arranca el simulador ESP32 en un thread |
+| `HOST` / `PORT` / `OPEN_BROWSER` | dónde bindea y si abre el navegador al estar listo |
+| `ACCESS_ENCRYPTION_KEY` | base64 de 32 bytes — clave AES-256-GCM para la PII |
+| `ACCESS_SESSION_SECRET` | secreto HMAC del lookup de correo y del token de enlace |
+| `ACCESS_TOKEN_TTL_HOURS` / `ACCESS_CODE_TTL_MINUTES` / `ACCESS_RESEND_COOLDOWN_MINUTES` | 168 / 15 / 5 |
+| `SMTP_HOST` … `SMTP_FROM`, `SMTP_STARTTLS` | envío real del correo de verificación (Gmail: app password) |
+| `APP_PUBLIC_URL` | base para los enlaces dentro del correo |
+| `DEVICE_KEYS` | claves aceptadas en el header `X-Device-Key`, separadas por coma |
+| `NASA_POWER_ENABLED`, `SENTINEL_HUB_*`, `OPERATIONAL_API_*` | proveedores externos, se llenan cuando existan |
 
 ## Estado del código por fases
 
 | Fase | Estado | Qué entregó |
 |---|---|---|
-| 0 — Esqueleto | ✅ commiteada | monorepo, FastAPI, `main.py` único, health check, CORS |
-| 1 — Modelo de dominio | ✅ commiteada | modelos Pydantic, `schema.sql`, repositorios DEMO en memoria |
-| 2 — Providers | ✅ commiteada | `base.py`, `factory`, demo deterministas, stubs `nasa_power`/`sentinel_hub`/`http_operational`, `/api/providers` |
-| 3 — Telemetría ESP32 | ⚠️ sin commitear | `models/telemetry.py`, `telemetry_service`, `device_registry`, `/api/telemetry` con `X-Device-Key`, `simulator/esp32_simulator.py`, `docs/HARDWARE.md` |
-| 4 — Análisis + SCADA | ⚠️ sin commitear | `health_service`, `crop_profiles`, `alert_service`, `scada_service`, `models/scada.py`, `/api/predios/{id}/scada\|kpis`, `/api/zonas/{codigo}/detalle`, `/api/alertas` |
-| 5 — Predictivo + recomendación | ⚠️ sin commitear | `ml/forecast.py`, `ml/risk.py`, `scripts/train_models.py`, `recommendation_service`, `models/prediccion.py`, `/api/zonas/{codigo}/prediccion\|recomendacion`, `/api/predios/{id}/recomendaciones`, `POST /api/recomendaciones/{id}/aprobar` |
+| 0 — Esqueleto | ✅ | monorepo, FastAPI, `main.py`, health check, CORS |
+| 1 — Modelo de dominio | ✅ | modelos Pydantic, `schema.sql`, repositorios DEMO en memoria |
+| 2 — Providers | ✅ | interfaces + factory + demo deterministas + stubs `nasa_power`/`sentinel_hub`/`http_operational`, `/api/providers` |
+| 3 — Telemetría ESP32 | ✅ | `models/telemetry.py`, `telemetry_service`, `device_registry`, `/api/telemetry` con `X-Device-Key`, `simulator/`, `docs/HARDWARE.md` |
+| 4 — Análisis + SCADA | ✅ | `health_service`, `crop_profiles`, `alert_service` (anti-spam), `scada_service` (grid+detalle+KPIs en una pasada), router SCADA. Se cerró el gap provider↔repositorio: las lecturas de sensor del repo pisan por zona a las del provider |
+| 5 — Predictivo + recomendación | ✅ | `ml/forecast.py` (Ridge, siempre intervalo+confianza), `ml/risk.py`, `recommendation_service` con traza de aprobación y contacto externo solo tras aprobación humana |
+| 6/7 — Frontend completo | ✅ | Vite + React 19 + TS + Tailwind v4 + TanStack Query + react-router 7 + Chart.js + Leaflet. Dirección **"glass sobre blueprint"**. Nueve pantallas contra datos reales, sin placeholder. Endpoints de apoyo: `/api/predios/{id}/historial\|prediccion`, `/api/recomendaciones/{descartar,historial}`, `/api/automatizacion`, `/api/configuracion`, `/api/terrenos` |
+| 8 — Entregable único + demo | ✅ | `python main.py` (un proceso/puerto), `scripts/seed_demo.py` (predio de tabaco del Cibao, 84 ha, 24 zonas A1..F4, 30 días sintéticos, 14 óptimo / 7 atención / 3 crítico, semilla fija), reloj congelable, simulador en thread, `Dockerfile` + `docker-compose.yml` (plan B), E2E Playwright, `docs/INTEGRACION.md` |
+| 8.1 — Acceso + Supabase + seam ML | ✅ (`00699e2`, pusheada) | `backend/app/access/` + `frontend/src/access/` (login/registro, verificación por correo, Argon2id + AES-256-GCM); persistencia `DB_MODE=auto` con failover local; `schema.sql` con `empresa`/`agricultor` + RLS; seam ML (`ml/model_bundle.py`, `ml/features.py`); mapa de cultivos (`frontend/src/features/cropmap/`, Leaflet + Esri) reemplaza "Vista satelital"; `/api/mapa/zonas-verdes` |
+| fix(8.1) | ⚠️ local, sin push (`aeb834d`) | `main.py` se re-ejecuta bajo `backend/.venv`; `access/email.py` convierte errores SMTP en 503 accionable; `db/connectivity.py` detecta la anon key (rol del JWT) y fuerza el store local; `test_health` acepta `degraded` |
+| **8.2 — Rediseño de la pantalla de acceso** | 🚧 **sin commitear** | fondo de campo a pantalla completa (`AuthBackdrop.tsx`, SVG dibujado, blur 11 px + grano + lavado frío, deriva 120 s); instrumento glass que sigue el cursor en 3D + flotado; panel izquierdo en glass de acento translúcido con el **logo oficial reconstruido como SVG** (`BrandMark.tsx`); `Vignette.tsx` = 7 mini-escenas SVG animadas (una por frase, cross-fade, hover ralentiza); frases centradas + puntos de paginación; `access.css` (keyframes `bw-*`, fuera de `index.css`); `Button.tsx` con prop opcional `ripple` en los CTA. `tsc -b && vite build` y `oxlint` limpios; smoke en vivo con Playwright OK, 0 errores de consola |
 
-`git` local: `HEAD` en `PHASE 1 AND 2 COMPLETED`, por delante de `origin/main`.
-Las Fases 3–5 están completas y con tests verdes pero **todavía sin commitear**;
-no commitear ni hacer push sin que Jhail lo pida explícitamente.
+### Estado de git
 
-### Fases pendientes
+- `origin/main` = `00699e2 PHASE 8.1 COMPLETE`.
+- Local por delante: `aeb834d fix(8.1): …` **sin pushear** (pendiente de que Jhail
+  lo autorice — lo necesita para correr `python main.py` en su laptop).
+- Working tree sin commitear: la **Fase 8.2** (nuevos `access/AuthBackdrop.tsx`,
+  `access/BrandMark.tsx`, `access/Vignette.tsx`, `access/access.css`; modificados
+  `AuthScreen`, `BlueprintPanel`, `LoginForm`, `RegisterForm`, `VerifyForm`,
+  `components/ui/Button.tsx`; `frontend/dist` recompilado; screenshots
+  `docs/screenshots/access-redesign-*.png`).
 
-- **Fase 6 — Frontend base + Dashboard general + Mapa SCADA.** Vite + React +
-  TypeScript + Tailwind + shadcn/ui, TanStack Query (refetch 30 s), Zustand,
-  Framer Motion, Chart.js. Dirección visual **"Híbrido técnico"**: fondo claro y
-  frío, grid tenue tipo blueprint, datos tabulares en monoespaciada (Fira Code),
-  chips de estado sólidos verde/ámbar/rojo, lenguaje de dibujo de ingeniería.
-  El **Dashboard general** es la portada (`/`); el **Mapa SCADA** pasa a `/scada`
-  y deja de ser la pantalla de entrada, sin perder funcionalidad. Los otros 6
-  ítems de navegación quedan como ruta + pantalla "En construcción". El bloque
-  "RECOMENDACIÓN IA" del drawer es solo display + leyenda "La decisión final la
-  toma el profesional a cargo" + botón "Ver en panel de riego →". Alcance
-  adicional de esta fase: ~5 endpoints de lectura de apoyo para el dashboard
-  (histórico de salud del predio, serie de humedad, eventos de riego agregados
-  por día, lista de dispositivos, ranking de riesgo 48 h por zona) con tests.
-- **Fase 7 — Vista Satelital avanzada.** Registro de terrenos por GeoJSON
-  (leaflet-draw, turf.js para hectáreas), panel ambiental por terreno, alta a
-  SCADA en un clic. Brainstorm y spec propios, aparte de la Fase 6.
-- **Fase 8 — Integración con el sistema externo de riego.**
-- **Fase 9 — Empaquetado.** `main.py` sirve API + `frontend/dist` en un proceso.
+### Entorno local de Jhail (no en el repo)
 
-## Gap conocido a resolver en la Fase 6
-
-`scada_service` lee las lecturas desde el **provider** (`remote.get_readings(...)`,
-datos sintéticos), mientras que `telemetry_service.ingest` escribe en el
-**repositorio en memoria** (`get_lectura_remota_repository()`). Son dos almacenes
-distintos: hoy la telemetría del simulador **no llega al grid SCADA**. El arreglo
-—fusionar, por zona, las lecturas de sensor del repositorio por encima de las del
-provider— está planificado dentro de la Fase 6 y tiene que quedar con tests.
+- `.env` real ya configurado en su máquina: `SUPABASE_SERVICE_KEY` **es** una
+  service_role key válida (las escrituras a Supabase funcionan), y el SMTP de
+  Gmail (`smtp.gmail.com:587`, app password) **envía correos de verdad**. En otra
+  máquina hay que recrear `.env` desde `.env.example`.
+- Supabase `yzdryhovyzjrecxkirnq` — 9 tablas con RLS; `empresa` y `agricultor`
+  ya tienen un **usuario de prueba bypass** (`baezjhail+bypass@gmail.com`, rol
+  propietario, verificado, empresa "Finca Demo Tabacalera BloomWatch RD") que
+  entra directo al dashboard. La contraseña la tiene Jhail; no va en el repo.
 
 ## Método de trabajo con Jhail
 

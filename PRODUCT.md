@@ -8,14 +8,16 @@ web
 
 ## Stack
 
-Delegated and already recorded by the project: React 18 + Vite 5 + TypeScript 5,
-Tailwind CSS 3, shadcn/ui (Radix primitives), TanStack Query 5 (30 s refetch),
-Zustand 4 for light global state (selected zone, filters), Framer Motion 11 for
-motion, Chart.js 4 via react-chartjs-2 for time-series and distribution charts,
-Leaflet 1.9 + react-leaflet for maps, lucide-react for iconography. The frontend
-lives in `new bloomwatch/frontend/` and its production build is served by the
-FastAPI entry point `backend/app/main.py` from `frontend/dist` (wired in Phase 9).
-Full manifest and scaffold commands in `SKILLS-Y-REQUIREMENTS.txt`.
+React 19 + Vite + TypeScript 5, Tailwind CSS v4 (`@tailwindcss/vite`), Radix
+Dialog + `class-variance-authority` + a `cn` helper (clsx + tailwind-merge) for
+components, TanStack Query 5 (~30 s refetch), react-router 7, Chart.js 4 via
+react-chartjs-2 for time-series and distribution charts, Leaflet 1.9 +
+react-leaflet 5 (+ `@turf/area`) for maps, lucide-react for iconography.
+`framer-motion` and `zustand` are installed but the access screen's motion is
+plain CSS (`src/access/access.css`). The frontend lives in
+`new bloomwatch/frontend/`; its production build (`frontend/dist`, versioned) is
+served at `/` by the root `main.py` launcher via `backend/app/main.py` with an
+SPA catch-all. Full manifest in `SKILLS-Y-REQUIREMENTS.txt`.
 
 ## Users
 
@@ -72,24 +74,30 @@ among several (`/scada`). Data on screen refreshes on a ~30 s cadence.
   confidence, and it never executes anything.
 - Every file opens with a header comment stating its purpose, inputs and outputs.
   No dead code, nothing kept "just in case". Small, frequent, descriptive commits.
-- Each phase closes only with the test suite green (`backend/.venv/Scripts/pytest`;
-  currently 70 passing).
-- Current API surface: `GET /api/health`, `GET /api/providers`,
+- Each phase closes only with the full suite green (`backend/.venv/Scripts/pytest`;
+  currently **106 passing**). Day-to-day, only the tests touching the change are
+  run, not the whole suite.
+- Accounts (Phase 8.1): farmer login/register gated before the dashboard.
+  Passwords are Argon2id-hashed (never reversible); email and phone are AES-256-GCM
+  encrypted at rest. Persistence routes through `DB_MODE=auto` — Supabase when
+  reachable and keyed with a service_role key, transparently falling back to a
+  local JSON store (the "offline emergency" mode) otherwise. Email verification
+  (6-digit code + link) goes out over real SMTP.
+- API surface: `GET /api/health` (with `persistence`), `GET /api/providers`,
   `POST /api/telemetry` (+ config and latest-per-zone), SCADA
   (`/api/predios/{id}/scada|kpis`, `/api/zonas/{codigo}/detalle`, `/api/alertas`,
   `POST /api/alertas/{id}/reconocer`), Intelligence
   (`/api/zonas/{codigo}/prediccion|recomendacion`,
-  `/api/predios/{id}/recomendaciones`, `POST /api/recomendaciones/{id}/aprobar`).
-- Undecided / not yet built: read endpoints backing several Phase 7 screens
-  (operational-event log with CSV export, scheduled-irrigation calendar, device
-  list with battery/signal, automation rules with per-crop editable thresholds,
-  active-provider selection). These are to be added with services and tests as
-  part of the frontend phase.
-- Known gap to close in the frontend phase: `scada_service` reads from the
-  provider while `telemetry_service.ingest` writes to the in-memory repository, so
-  simulator telemetry does not currently move the SCADA grid; the fix (merge
-  sensor readings from the repository over provider readings, per zone) must ship
-  with tests.
+  `/api/predios/{id}/recomendaciones`, `POST /api/recomendaciones/{id}/aprobar`),
+  dashboard support (`/api/predios/{id}/historial|prediccion`,
+  `/api/recomendaciones/{descartar,historial}`, `/api/automatizacion`,
+  `/api/configuracion`, `/api/terrenos`), crop map
+  (`GET /api/mapa/zonas-verdes`), and Access
+  (`POST /api/access/{register,verify,verify-link,resend,login,logout}`,
+  `GET /api/access/{me,empresas}`).
+- The provider↔repository gap is closed: `scada_service` merges the repository's
+  sensor readings (`fuente="sensor"`, from `telemetry_service.ingest`) over the
+  provider's synthetic readings per zone, so simulator telemetry moves the grid.
 
 ## Brand Commitments
 
@@ -104,6 +112,10 @@ among several (`/scada`). Data on screen refreshes on a ~30 s cadence.
   green/amber/red status chips) and render panel surfaces as translucent frosted
   glass over that grid. Recorded here as a binding constraint only; the full
   visual system is owned by the surface brief and DESIGN.md.
+- The access screen (`frontend/src/access/`) extends this into its own layered
+  system (Phase 8.2): a drawn field backdrop behind glass panels, the official
+  logo as monochrome SVG, and an animated per-phrase SVG vignette — all motion in
+  `src/access/access.css`, all of it frozen under `prefers-reduced-motion`.
 
 ## Evidence on Hand
 
@@ -112,10 +124,12 @@ among several (`/scada`). Data on screen refreshes on a ~30 s cadence.
   (dashboard bento, current lead), `dashboard-hibrido.html`, and
   `visual-direction.html` (three token sets; the default `:root` is the chosen
   "Híbrido técnico" one).
-- Deterministic demo data in `backend/app/db/demo_data.py` and
+- Deterministic demo data: `scripts/seed_demo.py` +
   `backend/app/providers/_demo_world.py`, calibrated to a realistic SCADA grid
-  distribution (roughly 13 óptimo / 8 atención / 3 crítico across 24 zones of a
-  48 ha banana demo farm).
+  distribution — **14 óptimo / 7 atención / 3 crítico** across 24 zones (A1..F4)
+  of an **84 ha tobacco demo farm** in the Cibao (Villa González), with 30 days of
+  synthetic history and a fixed seed. `DEMO_FREEZE_CLOCK` pins the analysis clock
+  so a frozen demo renders identically every run.
 - No real customers, pricing, benchmarks, or third-party endpoints exist yet;
   future work must not fabricate them. Screens demonstrated to buyers run on
   `DEMO_MODE` sample data and should be understood as such.

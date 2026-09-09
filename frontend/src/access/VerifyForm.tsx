@@ -96,6 +96,7 @@ export function VerifyForm({ email, initialCooldown, onAuthed, onBack }: Props) 
       <Button
         type="submit"
         variant="primary"
+        ripple
         className="w-full py-2.5 text-[13px]"
         disabled={verify.isPending || codigo.length !== 6}
       >

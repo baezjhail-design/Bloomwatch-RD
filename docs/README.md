@@ -1,11 +1,15 @@
 # Documentación — Bloom Watch RD 2.0
 
-Este directorio se llena por fases. Índice previsto:
+- [`HARDWARE.md`](HARDWARE.md) — contrato de cable del ESP32 y el header `X-Device-Key`.
+- [`INTEGRACION.md`](INTEGRACION.md) — cómo Bloom Watch se conecta al sistema
+  externo de riego: qué datos consume, qué señales emite, el contrato de API que
+  hace falta, y lo que **no** hace. Con diagramas Mermaid.
+- [`screenshots/`](screenshots/) — capturas por pantalla del flujo end-to-end
+  (E2E de Playwright). `access-redesign-*.png` son el rediseño de la pantalla de
+  acceso (Fase 8.2).
+- `backend/app/ml/MODEL_CONTRACT.md` — forma del artefacto `.joblib` que espera el
+  seam del modelo ML.
 
-- `arquitectura.md` — visión técnica y de negocio del monorepo (Fase 2+).
-- `providers.md` — fuentes de datos y sus interfaces abstractas (Fase 2).
-- `simulador.md` — protocolo del simulador de ESP32 (Fase 3).
-- `recomendaciones.md` — cómo se genera y se marca una recomendación (Fase 4).
-- `api.md` — contrato de la API pública (se deriva del OpenAPI en `/docs`).
-
-Las reglas duras del proyecto están en [`../CLAUDE.md`](../CLAUDE.md).
+Las reglas duras del proyecto están en [`../CLAUDE.MD`](../CLAUDE.MD); la visión
+de producto en [`../PRODUCT.md`](../PRODUCT.md); el arranque en
+[`../README.md`](../README.md).

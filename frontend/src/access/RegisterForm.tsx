@@ -181,6 +181,7 @@ export function RegisterForm({ onRegistered, onLogin }: Props) {
       <Button
         type="submit"
         variant="primary"
+        ripple
         className="mt-1 w-full py-2.5 text-[13px]"
         disabled={register.isPending}
       >
