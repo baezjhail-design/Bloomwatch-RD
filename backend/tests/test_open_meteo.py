@@ -4,14 +4,18 @@ Purpose: OpenMeteoProvider parses a canned Open-Meteo response into ClimaResumen
 Inputs:  an httpx.MockTransport returning a fixed JSON payload.
 Outputs: pytest assertions.
 """
+from datetime import datetime, timedelta
+
 import httpx
 
 from app.providers.base import ClimateDataProvider
 from app.providers.open_meteo import OpenMeteoProvider
 
+_START = datetime(2026, 9, 9, 0, 0)
+_TIMES = [(_START + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(48)]
 _PAYLOAD = {
     "hourly": {
-        "time": [f"2026-09-09T{h:02d}:00" for h in range(48)],
+        "time": _TIMES,
         "temperature_2m": [25.0 + (h % 6) for h in range(48)],
         "relative_humidity_2m": [60 + (h % 10) for h in range(48)],
         "precipitation": [0.0] * 40 + [1.2] * 8,
