@@ -79,7 +79,7 @@ export const NAV_GROUPS: NavGroup[] = [
         path: '/prediccion',
         label: 'Predicción & riego',
         icon: Activity,
-        blurb: 'Forecast de humedad, riesgo a 48 h y calendario de riego',
+        blurb: 'Proyección de salud a 7–90 días, hitos del cultivo y precisión del modelo',
       },
     ],
   },

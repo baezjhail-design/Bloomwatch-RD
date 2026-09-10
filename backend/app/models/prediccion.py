@@ -135,6 +135,7 @@ class FenologiaZona(BaseModel):
     generado_en: datetime
     cultivo: str
     base_c: float
+    dia_actual: int = Field(ge=0, description="Cycle day today (transplant = 0).")
     gdd_acumulado: float
     gdd_por_dia_reciente: float
     hitos: list[HitoFenologico]

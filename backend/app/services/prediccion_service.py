@@ -267,6 +267,7 @@ def build_fenologia_zona(
         generado_en=now,
         cultivo=predio.cultivo,
         base_c=profile.fenologia.base_c,
+        dia_actual=core["dia_actual"],
         gdd_acumulado=core["gdd_acumulado"],
         gdd_por_dia_reciente=round(core["tasa"], 2),
         hitos=[HitoFenologico(**h) for h in core["hitos"]],

@@ -211,6 +211,7 @@ export interface FenologiaZona {
   generado_en: string
   cultivo: string
   base_c: number
+  dia_actual: number // día de ciclo hoy (trasplante = 0)
   gdd_acumulado: number
   gdd_por_dia_reciente: number
   hitos: HitoFenologico[]
