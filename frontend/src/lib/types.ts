@@ -232,6 +232,11 @@ export interface PrecisionHistorica {
   error_promedio_pct: number
 }
 
+export interface ConfianzaZonaRow {
+  zona_codigo: string
+  confianza: number // 0..1, confianza de la proyección a 7 días
+}
+
 export interface SeriePunto {
   fecha: string
   ndvi: number | null

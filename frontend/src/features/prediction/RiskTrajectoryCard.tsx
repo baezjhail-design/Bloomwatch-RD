@@ -25,7 +25,7 @@ interface RiskTrajectoryCardProps {
 export function RiskTrajectoryCard({ rows, selected, onSelect }: RiskTrajectoryCardProps) {
   return (
     <Panel title="Trayectoria de riesgo · 48 h">
-      <ul className="flex max-h-[360px] flex-col overflow-y-auto">
+      <ul className="flex max-h-[320px] flex-col overflow-y-auto">
         {rows.map((r, i) => (
           <li key={r.zona_codigo}>
             <button

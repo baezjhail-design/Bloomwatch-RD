@@ -27,7 +27,8 @@ interface AnomalyExplainerCardProps {
 
 export function AnomalyExplainerCard({ codigo }: AnomalyExplainerCardProps) {
   const q = useZonaDetalle(codigo)
-  const estado = q.data?.estado
+  const d = q.data
+  const estado = d?.estado
   const factores = estado?.factores_riesgo ?? []
   const flagged = (claves: string[]) =>
     factores.some((f) => claves.some((c) => f.toLowerCase().includes(c)))
@@ -35,34 +36,40 @@ export function AnomalyExplainerCard({ codigo }: AnomalyExplainerCardProps) {
   return (
     <Panel title={`Anomalía y su explicación · Zona ${codigo}`}>
       <QueryState isLoading={q.isLoading} error={q.error} isEmpty={estado == null}>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {estado && <StatusChip estado={estado.estado} size="sm" />}
           <span className="mono text-[13px] font-bold text-ink">
             score {estado ? num(estado.score_salud) : '—'}
           </span>
+          <span className="mono text-[11px] text-ink-3">
+            humedad {d?.humedad_suelo_pct != null ? `${num(d.humedad_suelo_pct)}%` : '—'} ·{' '}
+            {d?.temperatura_c != null ? `${num(d.temperatura_c)}°C` : '—'} · NDVI{' '}
+            {d?.ndvi != null ? num(d.ndvi, 2) : '—'}
+          </span>
         </div>
 
-        <div className="mt-2">
+        <div className="mt-2.5">
           {factores.length === 0 ? (
             <p className="text-[12px] text-ink-3">
               Sin anomalías: la zona proyecta dentro de parámetros.
             </p>
           ) : (
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-1.5">
               {factores.map((f, i) => (
-                <li key={i} className="text-[12px] text-ink-2">
-                  — {f}
+                <li key={i} className="flex gap-2 text-[12px] text-ink-2">
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-crit" />
+                  {f}
                 </li>
               ))}
             </ul>
           )}
         </div>
 
-        <div className="mt-3 border-t border-hair pt-2">
+        <div className="mt-3.5 border-t border-hair pt-2.5">
           <p className="mono mb-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-ink-3">
             Por qué · peso de cada factor
           </p>
-          <ul className="flex flex-col gap-1.5">
+          <ul className="flex flex-col gap-2.5">
             {FACTORES.map((f) => {
               const on = flagged(f.claves)
               return (

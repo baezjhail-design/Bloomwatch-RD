@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { apiGet } from '@/lib/api'
 import {
+  type ConfianzaZonaRow,
   DEMO_PREDIO_ID,
   type FenologiaZona,
   type PrecisionHistorica,
@@ -44,6 +45,16 @@ export function useProyeccionZona(codigo: string | null, horizonteDias: number) 
         `/api/zonas/${encodeURIComponent(codigo as string)}/proyeccion?horizonte_dias=${horizonteDias}&predio_id=${DEMO_PREDIO_ID}`,
       ),
     enabled: codigo != null,
+  })
+}
+
+export function useConfianzaProyeccion(predioId: string = DEMO_PREDIO_ID) {
+  return useQuery({
+    queryKey: ['confianza-proyeccion', predioId],
+    queryFn: () =>
+      apiGet<ConfianzaZonaRow[]>(
+        `/api/predios/${predioId}/confianza-proyeccion`,
+      ),
   })
 }
 

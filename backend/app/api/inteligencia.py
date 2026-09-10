@@ -19,6 +19,7 @@ from app.ml import forecast
 from app.ml.forecast import Interval
 from app.ml.risk import predict_risk_critico_48h
 from app.models import (
+    ConfianzaZonaRow,
     FenologiaZona,
     IntervaloPrediccion,
     PrecisionHistorica,
@@ -126,6 +127,26 @@ def predio_prediccion(
             riego_programado=prediccion_service.build_riego_programado(
                 predio_id, operational, now=now, dias=dias_calendario
             ),
+        )
+    except scada_service.PredioNotFound:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, f"Predio {predio_id!r} no encontrado"
+        )
+
+
+@router.get(
+    "/api/predios/{predio_id}/confianza-proyeccion",
+    response_model=list[ConfianzaZonaRow],
+)
+def predio_confianza_proyeccion(
+    predio_id: str,
+    remote: RemoteDataProviderDep,
+    operational: OperationalDataProviderDep,
+) -> list[ConfianzaZonaRow]:
+    now = clock.now()
+    try:
+        return prediccion_service.build_confianza_proyeccion(
+            predio_id, remote, operational, now=now
         )
     except scada_service.PredioNotFound:
         raise HTTPException(

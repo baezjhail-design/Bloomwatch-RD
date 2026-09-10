@@ -71,30 +71,38 @@ export function ProjectionHeroCard({ codigo, horizonteDias }: ProjectionHeroCard
   const puntos = data?.sin_intervencion ?? []
   const labels = puntos.map((p) => p.dia)
 
+  // Two-tier band: a solid inner "most likely" ribbon (half the interval) plus a
+  // faint outer band for the full model range, so the con/sin gap stays legible.
+  const innerMax = puntos.map((p) => p.valor + (p.maximo - p.valor) * 0.5)
+  const innerMin = puntos.map((p) => p.valor - (p.valor - p.minimo) * 0.5)
+
   const chartData = {
     labels,
     datasets: [
       {
-        label: 'Banda alta',
+        label: 'Rango alto',
         data: puntos.map((p) => p.maximo),
         borderColor: 'transparent',
         pointRadius: 0,
         fill: '+1',
-        backgroundColor: 'rgba(47, 93, 134, 0.10)',
+        backgroundColor: 'rgba(47, 93, 134, 0.07)',
       },
+      { label: 'Rango bajo', data: puntos.map((p) => p.minimo), borderColor: 'transparent', pointRadius: 0, fill: false },
       {
-        label: 'Banda baja',
-        data: puntos.map((p) => p.minimo),
+        label: 'Banda probable alta',
+        data: innerMax,
         borderColor: 'transparent',
         pointRadius: 0,
-        fill: false,
+        fill: '+1',
+        backgroundColor: 'rgba(47, 93, 134, 0.15)',
       },
+      { label: 'Banda probable baja', data: innerMin, borderColor: 'transparent', pointRadius: 0, fill: false },
       {
         label: 'Sin intervención',
         data: puntos.map((p) => p.valor),
-        borderColor: '#5c6b76',
-        borderWidth: 1.5,
-        borderDash: [5, 4],
+        borderColor: '#46545f',
+        borderWidth: 2,
+        borderDash: [4, 3],
         pointRadius: 0,
         tension: 0.25,
       },
@@ -102,11 +110,11 @@ export function ProjectionHeroCard({ codigo, horizonteDias }: ProjectionHeroCard
         label: 'Con recomendación aplicada',
         data: (data?.con_recomendacion ?? []).map((p) => p.valor),
         borderColor: '#2f5d86',
-        borderWidth: 2.5,
+        borderWidth: 3,
         pointRadius: 0,
         tension: 0.25,
-        fill: 2,
-        backgroundColor: 'rgba(47, 93, 134, 0.14)',
+        fill: 4, // shade the gap to "sin intervención" — that gap is the argument
+        backgroundColor: 'rgba(47, 93, 134, 0.22)',
       },
     ],
   }
@@ -118,12 +126,12 @@ export function ProjectionHeroCard({ codigo, horizonteDias }: ProjectionHeroCard
         x: baseScale({
           grid: { display: false },
           ticks: {
-            maxTicksLimit: 7,
+            autoSkip: true,
+            maxRotation: 0,
+            maxTicksLimit: 6,
             callback(_v: unknown, i: number) {
               const d = labels[i]
-              return d != null && (d === 1 || d % Math.ceil(horizonteDias / 6) === 0)
-                ? `+${d} d`
-                : ''
+              return d != null ? `+${d} d` : ''
             },
           },
         }),
@@ -134,23 +142,21 @@ export function ProjectionHeroCard({ codigo, horizonteDias }: ProjectionHeroCard
       legend: { display: false },
       tooltip: {
         animation: { duration: 160 },
+        filter: (ctx: { datasetIndex: number }) => ctx.datasetIndex >= 4,
         callbacks: {
           title: (items: { label: string }[]) => `Día +${items[0]?.label ?? ''}`,
           label: (ctx: { datasetIndex: number; dataIndex: number }) => {
             const i = ctx.dataIndex
-            if (ctx.datasetIndex === 3) {
+            if (ctx.datasetIndex === 5) {
               const p = data?.con_recomendacion[i]
               return p ? `Con recomendación: ${num(p.valor)}` : ''
             }
-            if (ctx.datasetIndex === 2) {
-              const p = puntos[i]
-              return p
-                ? `Sin intervención: ${num(p.valor)}  (${num(p.minimo)}–${num(
-                    p.maximo,
-                  )}, conf. ${num(p.confianza * 100)}%)`
-                : ''
-            }
-            return ''
+            const p = puntos[i]
+            return p
+              ? `Sin intervención: ${num(p.valor)}  (${num(p.minimo)}–${num(
+                  p.maximo,
+                )}, conf. ${num(p.confianza * 100)}%)`
+              : ''
           },
         },
       },
@@ -161,21 +167,21 @@ export function ProjectionHeroCard({ codigo, horizonteDias }: ProjectionHeroCard
   return (
     <Panel
       title={`Proyección de salud · Zona ${codigo}`}
-      className="relative overflow-hidden"
+      className="relative overflow-hidden shadow-[var(--shadow-pop)] lg:-translate-y-0.5"
       action={
         <span className="mono text-[11px] text-ink-3">
           hoy → +{horizonteDias} d
         </span>
       }
     >
-      {/* one organic break in an otherwise orthogonal screen */}
+      {/* the screen's one organic break — everything else stays orthogonal */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-16 -top-10 h-64 w-64 rounded-full"
+        className="pointer-events-none absolute -right-24 -top-16 h-[22rem] w-[22rem]"
         style={{
           background:
-            'radial-gradient(circle at 40% 40%, rgba(223,234,243,0.9), rgba(223,234,243,0) 70%)',
-          filter: 'blur(38px)',
+            'radial-gradient(60% 55% at 55% 40%, rgba(210,226,241,0.95), rgba(210,226,241,0) 72%), radial-gradient(45% 60% at 30% 70%, rgba(223,234,243,0.7), rgba(223,234,243,0) 70%)',
+          filter: 'blur(30px)',
         }}
       />
       <QueryState
@@ -188,10 +194,10 @@ export function ProjectionHeroCard({ codigo, horizonteDias }: ProjectionHeroCard
           <div>
             <div
               className="mono font-semibold tracking-tight text-accent"
-              style={{ fontSize: 'clamp(2rem, 4vw, 2.9rem)', lineHeight: 1 }}
+              style={{ fontSize: 'clamp(2.3rem, 4.6vw, 3.3rem)', lineHeight: 1 }}
             >
               {signed(animatedDiff, 1)}
-              <span className="ml-1 text-[0.42em] font-bold text-ink-3">pts</span>
+              <span className="ml-1 text-[0.36em] font-bold text-ink-3">pts</span>
             </div>
             <p className="mt-0.5 max-w-[46ch] text-[12px] text-ink-2">
               diferencia proyectada a {horizonteDias} días si se sigue la
@@ -210,7 +216,7 @@ export function ProjectionHeroCard({ codigo, horizonteDias }: ProjectionHeroCard
           </ul>
         </div>
 
-        <div className="relative z-[1] mt-3 h-[300px] sm:h-[360px]">
+        <div className="relative z-[1] mt-3 h-[264px] sm:h-[300px]">
           <Line
             key={horizonteDias}
             data={chartData}

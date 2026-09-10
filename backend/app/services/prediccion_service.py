@@ -19,6 +19,7 @@ from app.core import clock
 from app.ml import fenologia, proyeccion
 from app.ml.risk import predict_risk_critico_48h
 from app.models import (
+    ConfianzaZonaRow,
     FenologiaZona,
     HitoFenologico,
     HitoProyeccion,
@@ -248,6 +249,41 @@ def build_proyeccion_zona(
         diferencia_proyectada=diferencia,
         hitos=hitos_ventana,
     )
+
+
+def build_confianza_proyeccion(
+    predio_id: str,
+    remote: RemoteDataProvider,
+    operational: OperationalDataProvider,
+    *,
+    now: datetime | None = None,
+) -> list[ConfianzaZonaRow]:
+    """Every zone's near-term (7-day) projection confidence, for the heatmap.
+    One bulk read of the feeds, then the same score fit per zone."""
+    now = now or clock.now()
+    predio = scada_service._load_predio(predio_id)
+    profile = get_profile(predio.cultivo)
+    zona_ids = [z.id for z in predio.zonas]
+
+    lecturas = scada_service._group_by_zone(
+        remote.get_readings(zona_ids, now - _LOOKBACK, now), zona_ids
+    )
+    eventos = scada_service._group_by_zone(
+        operational.get_events(zona_ids, now - _LOOKBACK, now), zona_ids
+    )
+
+    rows: list[ConfianzaZonaRow] = []
+    for zona in predio.zonas:
+        serie = proyeccion.proyectar_score_diario(
+            lecturas.get(zona.id, []),
+            eventos.get(zona.id, []),
+            profile,
+            now,
+            horizonte_dias=7,
+        )
+        conf = serie[-1].confianza if serie and serie[-1].valor is not None else 0.0
+        rows.append(ConfianzaZonaRow(zona_codigo=zona.codigo, confianza=round(conf, 2)))
+    return rows
 
 
 def build_fenologia_zona(

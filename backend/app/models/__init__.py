@@ -17,6 +17,7 @@ from app.models.historial import (
 from app.models.operativo import EventoOperativo
 from app.models.origen import MetaOrigen
 from app.models.prediccion import (
+    ConfianzaZonaRow,
     FenologiaZona,
     HitoFenologico,
     HitoProyeccion,
@@ -69,6 +70,7 @@ __all__ = [
     "PuntoProyeccion",
     "HitoProyeccion",
     "ProyeccionZona",
+    "ConfianzaZonaRow",
     "HitoFenologico",
     "FenologiaZona",
     "PuntoPrecision",

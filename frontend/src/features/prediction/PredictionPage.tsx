@@ -69,17 +69,14 @@ export function PredictionPage() {
           animate="show"
           className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-12"
         >
-          <motion.div variants={itemVariants} className="lg:col-span-8 lg:row-span-2">
+          <motion.div variants={itemVariants} className="lg:col-span-12">
             {zona && <ProjectionHeroCard codigo={zona} horizonteDias={horizonte} />}
           </motion.div>
+
           <motion.div variants={itemVariants} className="lg:col-span-4">
             {zona && <YieldEstimateCard codigo={zona} />}
           </motion.div>
-          <motion.div variants={itemVariants} className="lg:col-span-4">
-            {zona && <ModelPrecisionCard codigo={zona} />}
-          </motion.div>
-
-          <motion.div variants={itemVariants} className="lg:col-span-12">
+          <motion.div variants={itemVariants} className="lg:col-span-8">
             {zona && <PhenologyTimelineCard codigo={zona} />}
           </motion.div>
 
@@ -90,12 +87,11 @@ export function PredictionPage() {
             <RiskTrajectoryCard rows={ranking} selected={zona} onSelect={setZonaPicked} />
           </motion.div>
 
-          <motion.div variants={itemVariants} className="lg:col-span-12">
-            <ConfidenceHeatmapCard
-              rows={ranking}
-              selected={zona}
-              onSelect={setZonaPicked}
-            />
+          <motion.div variants={itemVariants} className="lg:col-span-5">
+            {zona && <ModelPrecisionCard codigo={zona} />}
+          </motion.div>
+          <motion.div variants={itemVariants} className="lg:col-span-7">
+            <ConfidenceHeatmapCard selected={zona} onSelect={setZonaPicked} />
           </motion.div>
         </motion.div>
       </QueryState>

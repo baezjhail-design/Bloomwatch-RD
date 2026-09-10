@@ -141,6 +141,13 @@ class FenologiaZona(BaseModel):
     hitos: list[HitoFenologico]
 
 
+class ConfianzaZonaRow(BaseModel):
+    """One zone's near-term (7-day) projection confidence, for the heatmap."""
+
+    zona_codigo: str
+    confianza: float = Field(ge=0.0, le=1.0)
+
+
 class PuntoPrecision(BaseModel):
     """One past day: what the model predicted vs what actually happened."""
 

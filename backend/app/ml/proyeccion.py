@@ -32,9 +32,9 @@ _UPLIFT_TOPE = 18.0
 # forecast.score_interval_at's half-width grows with sqrt(days); it was tuned for
 # 3-7 day horizons and saturates to the full [0, 100] range past ~2 weeks. On a
 # 30-90 day projection we cap the half-width so the band still WIDENS with
-# distance but stays a legible band. The falling `confianza` already carries the
-# "we are much less sure out here" signal.
-_ANCHO_MEDIO_MAX = 38.0
+# distance but stays a legible ribbon rather than a full-height fog. The falling
+# `confianza` already carries the "we are much less sure out here" signal.
+_ANCHO_MEDIO_MAX = 26.0
 
 
 def _acotar_banda(iv: Interval) -> Interval:
