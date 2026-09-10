@@ -7,6 +7,7 @@ Outputs: ZonaVerde, ZonasVerdesResponse.
 from __future__ import annotations
 
 from app.models.geografia import Coordenada
+from app.models.origen import MetaOrigen
 from app.models.terreno import CalidadTierra, FaseLunar
 from pydantic import BaseModel
 
@@ -22,6 +23,7 @@ class ZonaVerde(BaseModel):
     temperatura_c: float
     calidad_tierra: CalidadTierra
     fase_lunar: FaseLunar
+    origen: MetaOrigen
     # Everything here is a synthetic estimate until a satellite provider is wired.
     sintetico: bool = True
 

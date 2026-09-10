@@ -17,6 +17,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.models.geografia import Coordenada
+from app.models.origen import MetaOrigen
 
 
 class FaseLunar(BaseModel):
@@ -39,6 +40,9 @@ class AmbienteTerreno(BaseModel):
     temperatura_c: float
     fase_lunar: FaseLunar
     calidad_tierra: CalidadTierra
+    # Where the crop-state read came from. `sintetico` stays as a fast boolean
+    # for existing callers; `origen` carries the detail the UI shows.
+    origen: MetaOrigen
     sintetico: bool = True
 
 

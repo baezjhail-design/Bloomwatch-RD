@@ -16,6 +16,7 @@ import math
 from datetime import datetime, timezone
 
 from app.models.geografia import Coordenada
+from app.models.origen import MetaOrigen, origen_sintetico
 from app.models.terreno import (
     AmbienteTerreno,
     CalidadTierra,
@@ -23,6 +24,7 @@ from app.models.terreno import (
     TerrenoRegistrado,
 )
 from app.providers import _demo_world as world
+from app.providers.factory import get_remote_data_provider
 
 _EARTH_RADIUS_M = 6_371_008.8
 _SYNODIC_MONTH_DAYS = 29.530588853
@@ -92,6 +94,24 @@ def _clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
 
 
+def _ndvi_from_provider(poligono: list[list[float]], now: datetime) -> tuple[float, MetaOrigen] | None:
+    """Real NDVI for this polygon when a satellite provider is configured
+    (CopernicusProvider exposes get_ndvi_for_polygon); None otherwise."""
+    provider = get_remote_data_provider()
+    reader = getattr(provider, "get_ndvi_for_polygon", None)
+    if reader is None:
+        return None
+    try:
+        value = reader(poligono, hasta=now)
+    except Exception:  # noqa: BLE001 - any provider failure -> fall back to synthetic
+        return None
+    if value is None:
+        return None
+    return value, MetaOrigen(
+        fuente="satelite", detalle="Sentinel-2 (Copernicus)", capturado_en=now
+    )
+
+
 def compute_ambiente(poligono: list[list[float]], now: datetime | None = None) -> AmbienteTerreno:
     now = now or datetime.now(timezone.utc)
     lat, lon = _centroid(poligono)
@@ -99,13 +119,20 @@ def compute_ambiente(poligono: list[list[float]], now: datetime | None = None) -
     day_idx = world.day_index(now)
     season = world.seasonal(day_idx)
 
-    ndvi = _clamp(
-        world.zone_ndvi_baseline(token)
-        + 0.03 * season
-        + world.noise(token, day_idx, "ndvi", 0.02),
-        0.08,
-        0.9,
-    )
+    real_ndvi = _ndvi_from_provider(poligono, now)
+    if real_ndvi is not None:
+        ndvi, origen = real_ndvi
+    else:
+        ndvi = _clamp(
+            world.zone_ndvi_baseline(token)
+            + 0.03 * season
+            + world.noise(token, day_idx, "ndvi", 0.02),
+            0.08,
+            0.9,
+        )
+        origen = origen_sintetico(
+            "estimación determinista (sin proveedor satelital conectado)"
+        )
     humedad = _clamp(
         42.0 + 3.0 * season + world.noise(token, day_idx, "humedad", 4.0),
         10.0,
@@ -143,6 +170,8 @@ def compute_ambiente(poligono: list[list[float]], now: datetime | None = None) -
             indice=round(soil_index, 1),
             basis="Estimación a partir del NDVI del lugar y variabilidad edáfica.",
         ),
+        origen=origen,
+        sintetico=origen.fuente == "sintetico",
     )
 
 

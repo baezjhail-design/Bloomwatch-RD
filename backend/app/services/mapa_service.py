@@ -80,6 +80,7 @@ def build_zonas_verdes(bbox_raw: str | None, limit: int = 14) -> ZonasVerdesResp
                     temperatura_c=amb.temperatura_c,
                     calidad_tierra=amb.calidad_tierra,
                     fase_lunar=amb.fase_lunar,
+                    origen=amb.origen,
                     sintetico=amb.sintetico,
                 )
             )
