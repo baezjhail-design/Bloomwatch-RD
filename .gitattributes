@@ -1,0 +1,16 @@
+# Normalize every text file to LF inside the repository and in the working tree,
+# regardless of a contributor's core.autocrlf. Keeps diffs clean across the
+# Windows desktop, the laptop and CI.
+* text=auto eol=lf
+
+# Binary assets: never touch line endings.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.woff  binary
+*.woff2 binary
+*.pdf  binary
+*.joblib binary
