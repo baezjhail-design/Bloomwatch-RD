@@ -1,10 +1,14 @@
 """
-Purpose: Shapes for the "Mapa de cultivos" screen -- candidate green (vegetated)
-         zones the operator can click on a real map to inspect and add to SCADA.
+Purpose: Shapes for the "Mapa de cultivos" / satellite screen -- candidate green
+         zones the operator can click, the Sentinel-2 acquisition dates for the
+         time-compare tool, and the NASA GIBS tile-layer templates.
 Inputs:  built by app.services.mapa_service from a viewport bounding box.
-Outputs: ZonaVerde, ZonasVerdesResponse.
+Outputs: ZonaVerde, ZonasVerdesResponse, CapturaSatelital, CapturasResponse,
+         TileLayer, TilesResponse.
 """
 from __future__ import annotations
+
+from datetime import date
 
 from app.models.geografia import Coordenada
 from app.models.origen import MetaOrigen
@@ -32,3 +36,28 @@ class ZonasVerdesResponse(BaseModel):
     bbox: list[float]  # [min_lon, min_lat, max_lon, max_lat]
     generado_en: str
     zonas: list[ZonaVerde]
+
+
+class CapturaSatelital(BaseModel):
+    """One Sentinel-2 pass available for a viewport, for the time-compare tool."""
+
+    fecha: date
+    nubosidad_pct: float
+    fuente: str = "Sentinel-2 (Copernicus)"
+
+
+class CapturasResponse(BaseModel):
+    bbox: list[float]
+    capturas: list[CapturaSatelital]  # newest first
+
+
+class TileLayer(BaseModel):
+    id: str
+    nombre: str
+    url_template: str
+    attribution: str
+    tipo: str  # "visual" | "indice"
+
+
+class TilesResponse(BaseModel):
+    layers: list[TileLayer]
