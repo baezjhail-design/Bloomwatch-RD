@@ -90,11 +90,15 @@ def build_zonas_verdes(bbox_raw: str | None, limit: int = 14) -> ZonasVerdesResp
                     poligono=[Coordenada(lat=lat, lon=lon) for lon, lat in ring],
                     hectareas=amb.hectareas,
                     ndvi=amb.ndvi,
+                    ndwi=amb.ndwi,
                     humedad_suelo_pct=amb.humedad_suelo_pct,
                     temperatura_c=amb.temperatura_c,
+                    et0_mm=amb.et0_mm,
+                    lluvia_mm_prox_24h=amb.lluvia_mm_prox_24h,
                     calidad_tierra=amb.calidad_tierra,
                     fase_lunar=amb.fase_lunar,
                     origen=amb.origen,
+                    origen_clima=amb.origen_clima,
                     sintetico=amb.sintetico,
                 )
             )

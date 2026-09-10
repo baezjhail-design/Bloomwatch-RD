@@ -20,6 +20,7 @@ class ClimaHorario(BaseModel):
     timestamp: datetime
     temperatura_c: float
     humedad_rel_pct: float = Field(ge=0.0, le=100.0)
+    humedad_suelo_pct: float = Field(ge=0.0, le=100.0)
     precipitacion_mm: float = Field(ge=0.0)
     et0_mm: float = Field(ge=0.0)
 

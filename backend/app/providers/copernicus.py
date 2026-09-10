@@ -27,20 +27,28 @@ from app.models import LecturaRemota
 from app.providers.errors import ProviderNotConfigured
 
 _STATS_URL = "https://sh.dataspace.copernicus.eu/api/v1/statistics"
-_EVALSCRIPT = """//VERSION=3
-function setup() {
-  return {
-    input: [{ bands: ["B04", "B08", "SCL", "dataMask"] }],
-    output: [{ id: "ndvi", bands: 1 }, { id: "dataMask", bands: 1 }],
-  };
-}
-function evaluatePixel(s) {
+
+
+def _evalscript(bands: list[str], formula: str) -> str:
+    """A VERSION 3 evalscript that outputs a single index, cloud-masked via SCL."""
+    return f"""//VERSION=3
+function setup() {{
+  return {{
+    input: [{{ bands: {bands + ["SCL", "dataMask"]!r} }}],
+    output: [{{ id: "idx", bands: 1 }}, {{ id: "dataMask", bands: 1 }}],
+  }};
+}}
+function evaluatePixel(s) {{
   // Drop clouds, cloud shadows and snow via the scene classification band.
   let bad = [3, 8, 9, 10, 11].includes(s.SCL) ? 0 : 1;
-  let ndvi = (s.B08 + s.B04) === 0 ? 0 : (s.B08 - s.B04) / (s.B08 + s.B04);
-  return { ndvi: [ndvi], dataMask: [s.dataMask * bad] };
-}
+  let idx = {formula};
+  return {{ idx: [idx], dataMask: [s.dataMask * bad] }};
+}}
 """
+
+
+_NDVI_EVAL = _evalscript(["B04", "B08"], "(s.B08 + s.B04) === 0 ? 0 : (s.B08 - s.B04) / (s.B08 + s.B04)")
+_NDWI_EVAL = _evalscript(["B03", "B08"], "(s.B03 + s.B08) === 0 ? 0 : (s.B03 - s.B08) / (s.B03 + s.B08)")
 _LOOKBACK_DAYS = 12
 
 
@@ -83,14 +91,14 @@ class CopernicusProvider:
         self._token_expiry = time.monotonic() + float(payload.get("expires_in", 600))
         return self._token
 
-    # --- NDVI -----------------------------------------------------------
+    # --- indices ------------------------------------------------------
 
-    def get_ndvi_for_polygon(
-        self, ring: list[list[float]], *, hasta: datetime | None = None
+    def _stat_index(
+        self, ring: list[list[float]], evalscript: str, hasta: datetime | None
     ) -> float | None:
-        """Cloud-masked mean NDVI over `ring` ([lon, lat] GeoJSON order) for the
-        most recent Sentinel-2 pass in the last ~12 days. None when there is no
-        cloud-free coverage in the window."""
+        """Cloud-masked spatial-mean of one index over `ring` ([lon, lat] GeoJSON
+        order), for the most recent Sentinel-2 pass in the last ~12 days. None
+        when there is no cloud-free coverage in the window."""
         hasta = hasta or clock_now()
         desde = hasta - timedelta(days=_LOOKBACK_DAYS)
         body = {
@@ -100,10 +108,7 @@ class CopernicusProvider:
                     "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"},
                 },
                 "data": [
-                    {
-                        "type": "sentinel-2-l2a",
-                        "dataFilter": {"mosaickingOrder": "leastCC"},
-                    }
+                    {"type": "sentinel-2-l2a", "dataFilter": {"mosaickingOrder": "leastCC"}}
                 ],
             },
             "aggregation": {
@@ -112,7 +117,7 @@ class CopernicusProvider:
                     "to": hasta.astimezone(timezone.utc).isoformat(),
                 },
                 "aggregationInterval": {"of": "P1D"},
-                "evalscript": _EVALSCRIPT,
+                "evalscript": evalscript,
             },
         }
         resp = self._client.post(
@@ -121,12 +126,11 @@ class CopernicusProvider:
             headers={"Authorization": f"Bearer {self._access_token()}"},
         )
         resp.raise_for_status()
-        entries = resp.json().get("data", [])
         means: list[float] = []
-        for entry in entries:
+        for entry in resp.json().get("data", []):
             stats = (
                 entry.get("outputs", {})
-                .get("ndvi", {})
+                .get("idx", entry.get("outputs", {}).get("ndvi", {}))
                 .get("bands", {})
                 .get("B0", {})
                 .get("stats", {})
@@ -134,9 +138,17 @@ class CopernicusProvider:
             mean = stats.get("mean")
             if mean is not None:
                 means.append(float(mean))
-        if not means:
-            return None
-        return round(means[-1], 4)
+        return round(means[-1], 4) if means else None
+
+    def get_ndvi_for_polygon(
+        self, ring: list[list[float]], *, hasta: datetime | None = None
+    ) -> float | None:
+        return self._stat_index(ring, _NDVI_EVAL, hasta)
+
+    def get_ndwi_for_polygon(
+        self, ring: list[list[float]], *, hasta: datetime | None = None
+    ) -> float | None:
+        return self._stat_index(ring, _NDWI_EVAL, hasta)
 
     # --- RemoteDataProvider Protocol ----------------------------------
 

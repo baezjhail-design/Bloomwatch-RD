@@ -31,6 +31,7 @@ class DemoClimateProvider:
             diurnal = math.sin((ts.hour / 24) * 2 * math.pi - math.pi / 2)
             temp = 26.0 + 6.0 * diurnal + rng.uniform(-1.0, 1.0)
             hum = max(20.0, min(100.0, 70.0 - 25.0 * diurnal + rng.uniform(-5, 5)))
+            soil = max(8.0, min(95.0, 40.0 + rng.uniform(-12.0, 12.0) - 6.0 * max(0.0, diurnal)))
             rain = round(max(0.0, rng.gauss(0.0, 0.6)), 2)
             et0 = round(
                 max(0.0, 0.15 + 0.12 * max(0.0, diurnal) + rng.uniform(-0.02, 0.02)),
@@ -41,6 +42,7 @@ class DemoClimateProvider:
                     timestamp=ts,
                     temperatura_c=round(temp, 1),
                     humedad_rel_pct=round(hum, 1),
+                    humedad_suelo_pct=round(soil, 1),
                     precipitacion_mm=rain,
                     et0_mm=et0,
                 )

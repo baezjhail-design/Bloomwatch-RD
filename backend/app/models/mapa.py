@@ -23,11 +23,15 @@ class ZonaVerde(BaseModel):
     poligono: list[Coordenada]
     hectareas: float
     ndvi: float
+    ndwi: float
     humedad_suelo_pct: float
     temperatura_c: float
+    et0_mm: float
+    lluvia_mm_prox_24h: float
     calidad_tierra: CalidadTierra
     fase_lunar: FaseLunar
     origen: MetaOrigen
+    origen_clima: MetaOrigen
     # Everything here is a synthetic estimate until a satellite provider is wired.
     sintetico: bool = True
 

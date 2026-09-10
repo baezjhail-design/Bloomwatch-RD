@@ -16,7 +16,10 @@ from app.models.clima import ClimaHorario, ClimaResumen
 from app.models.origen import origen_clima
 
 _URL = "https://api.open-meteo.com/v1/forecast"
-_HOURLY = "temperature_2m,relative_humidity_2m,precipitation,et0_fao_evapotranspiration"
+_HOURLY = (
+    "temperature_2m,relative_humidity_2m,soil_moisture_1_to_3cm,"
+    "precipitation,et0_fao_evapotranspiration"
+)
 
 
 class OpenMeteoProvider:
@@ -43,13 +46,17 @@ class OpenMeteoProvider:
                 timestamp=datetime.fromisoformat(t),
                 temperatura_c=float(tc),
                 humedad_rel_pct=min(100.0, max(0.0, float(rh))),
+                # Open-Meteo returns volumetric soil moisture as m3/m3 (0..~0.6);
+                # scale to a 0..100 "% of saturation" for the UI.
+                humedad_suelo_pct=min(100.0, max(0.0, float(sm) * 100.0 / 0.5)),
                 precipitacion_mm=max(0.0, float(pr)),
                 et0_mm=max(0.0, float(et)),
             )
-            for t, tc, rh, pr, et in zip(
+            for t, tc, rh, sm, pr, et in zip(
                 h["time"],
                 h["temperature_2m"],
                 h["relative_humidity_2m"],
+                h["soil_moisture_1_to_3cm"],
                 h["precipitation"],
                 h["et0_fao_evapotranspiration"],
             )

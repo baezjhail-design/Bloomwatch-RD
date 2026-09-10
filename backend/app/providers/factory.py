@@ -55,8 +55,12 @@ def get_operational_data_provider() -> OperationalDataProvider:
 
 @lru_cache
 def get_climate_data_provider() -> ClimateDataProvider:
-    """Hourly climate (the 'real-time' half of the hybrid). OpenMeteoProvider
-    when OPEN_METEO_ENABLED (default), otherwise the deterministic demo."""
-    if get_settings().OPEN_METEO_ENABLED:
+    """Hourly climate (the 'real-time' half of the hybrid). The deterministic
+    demo in DEMO_MODE so a live demo never depends on the network; otherwise
+    OpenMeteoProvider when OPEN_METEO_ENABLED (default), else the demo."""
+    settings = get_settings()
+    if settings.DEMO_MODE:
+        return DemoClimateProvider()
+    if settings.OPEN_METEO_ENABLED:
         return OpenMeteoProvider()
     return DemoClimateProvider()

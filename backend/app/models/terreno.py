@@ -36,13 +36,18 @@ class AmbienteTerreno(BaseModel):
     lon: float
     hectareas: float
     ndvi: float
+    ndwi: float  # water index; from the same satellite pass as NDVI
     humedad_suelo_pct: float
     temperatura_c: float
+    et0_mm: float  # reference evapotranspiration, current hour
+    lluvia_mm_prox_24h: float
     fase_lunar: FaseLunar
     calidad_tierra: CalidadTierra
-    # Where the crop-state read came from. `sintetico` stays as a fast boolean
-    # for existing callers; `origen` carries the detail the UI shows.
+    # Two provenances: `origen` for the crop-state read (NDVI/NDWI), `origen_clima`
+    # for the weather values (temperature, soil moisture, ET0, rain). `sintetico`
+    # stays as a fast boolean for existing callers.
     origen: MetaOrigen
+    origen_clima: MetaOrigen
     sintetico: bool = True
 
 

@@ -24,7 +24,7 @@ from app.models.terreno import (
     TerrenoRegistrado,
 )
 from app.providers import _demo_world as world
-from app.providers.factory import get_remote_data_provider
+from app.providers.factory import get_climate_data_provider, get_remote_data_provider
 
 _EARTH_RADIUS_M = 6_371_008.8
 _SYNODIC_MONTH_DAYS = 29.530588853
@@ -94,16 +94,18 @@ def _clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
 
 
-def _ndvi_from_provider(poligono: list[list[float]], now: datetime) -> tuple[float, MetaOrigen] | None:
-    """Real NDVI for this polygon when a satellite provider is configured
-    (CopernicusProvider exposes get_ndvi_for_polygon); None otherwise."""
-    provider = get_remote_data_provider()
-    reader = getattr(provider, "get_ndvi_for_polygon", None)
+def _sat_index_from_provider(
+    method: str, poligono: list[list[float]], now: datetime
+) -> tuple[float, MetaOrigen] | None:
+    """Real NDVI/NDWI for this polygon when a satellite provider is configured
+    (CopernicusProvider exposes get_ndvi_for_polygon / get_ndwi_for_polygon);
+    None otherwise, so the caller falls back to a deterministic estimate."""
+    reader = getattr(get_remote_data_provider(), method, None)
     if reader is None:
         return None
     try:
         value = reader(poligono, hasta=now)
-    except Exception:  # noqa: BLE001 - any provider failure -> fall back to synthetic
+    except Exception:  # noqa: BLE001 - any provider failure -> synthetic
         return None
     if value is None:
         return None
@@ -119,7 +121,7 @@ def compute_ambiente(poligono: list[list[float]], now: datetime | None = None) -
     day_idx = world.day_index(now)
     season = world.seasonal(day_idx)
 
-    real_ndvi = _ndvi_from_provider(poligono, now)
+    real_ndvi = _sat_index_from_provider("get_ndvi_for_polygon", poligono, now)
     if real_ndvi is not None:
         ndvi, origen = real_ndvi
     else:
@@ -133,17 +135,21 @@ def compute_ambiente(poligono: list[list[float]], now: datetime | None = None) -
         origen = origen_sintetico(
             "estimación determinista (sin proveedor satelital conectado)"
         )
-    humedad = _clamp(
-        42.0 + 3.0 * season + world.noise(token, day_idx, "humedad", 4.0),
-        10.0,
-        70.0,
-    )
-    temperatura = _clamp(
-        27.5 + 3.0 * season + 2.5 * world.diurnal(now.hour)
-        + world.noise(token, day_idx, "temp", 1.2),
-        16.0,
-        39.0,
-    )
+
+    real_ndwi = _sat_index_from_provider("get_ndwi_for_polygon", poligono, now)
+    if real_ndwi is not None:
+        ndwi = real_ndwi[0]
+    else:
+        # NDWI tracks canopy water; loosely anti-correlated with soil dryness,
+        # kept below NDVI for a healthy but not waterlogged crop.
+        ndwi = _clamp(ndvi - 0.35 + world.noise(token, day_idx, "ndwi", 0.03), -0.2, 0.6)
+
+    # Weather comes from the climate provider (Open-Meteo live, or the demo).
+    clima = get_climate_data_provider().get_clima(lat, lon)
+    humedad = clima.actual.humedad_suelo_pct
+    temperatura = clima.actual.temperatura_c
+    et0 = clima.actual.et0_mm
+    lluvia_24h = round(sum(h.precipitacion_mm for h in clima.proximas_24h), 1)
 
     soil_index = _clamp(
         58.0 + 120.0 * (ndvi - 0.5) + world.rng(f"{token}|soil").uniform(-12.0, 12.0),
@@ -162,8 +168,11 @@ def compute_ambiente(poligono: list[list[float]], now: datetime | None = None) -
         lon=round(lon, 6),
         hectareas=area_hectareas(poligono),
         ndvi=round(ndvi, 3),
+        ndwi=round(ndwi, 3),
         humedad_suelo_pct=round(humedad, 1),
         temperatura_c=round(temperatura, 1),
+        et0_mm=round(et0, 2),
+        lluvia_mm_prox_24h=lluvia_24h,
         fase_lunar=moon_phase(now),
         calidad_tierra=CalidadTierra(
             nivel=nivel,
@@ -171,6 +180,7 @@ def compute_ambiente(poligono: list[list[float]], now: datetime | None = None) -
             basis="Estimación a partir del NDVI del lugar y variabilidad edáfica.",
         ),
         origen=origen,
+        origen_clima=clima.origen,
         sintetico=origen.fuente == "sintetico",
     )
 

@@ -195,11 +195,18 @@ def test_remote_provider_is_copernicus_when_credentialed(monkeypatch):
 def test_climate_provider_follows_open_meteo_flag(monkeypatch):
     from app.providers.factory import get_climate_data_provider
 
+    # Outside DEMO_MODE the flag decides; in DEMO_MODE it is always the demo.
+    monkeypatch.setenv("DEMO_MODE", "false")
     monkeypatch.setenv("OPEN_METEO_ENABLED", "true")
     _clear_all_caches()
     assert type(get_climate_data_provider()).__name__ == "OpenMeteoProvider"
 
     monkeypatch.setenv("OPEN_METEO_ENABLED", "false")
+    _clear_all_caches()
+    assert type(get_climate_data_provider()).__name__ == "DemoClimateProvider"
+
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.setenv("OPEN_METEO_ENABLED", "true")
     _clear_all_caches()
     assert type(get_climate_data_provider()).__name__ == "DemoClimateProvider"
 
