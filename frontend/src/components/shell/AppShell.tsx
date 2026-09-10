@@ -6,6 +6,7 @@
  */
 import { Outlet } from 'react-router-dom'
 
+import { DemoBanner } from './DemoBanner'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
@@ -17,6 +18,7 @@ export function AppShell() {
       </div>
       <div className="flex min-w-0 flex-col">
         <Topbar />
+        <DemoBanner />
         <main className="min-h-0 flex-1 overflow-y-auto px-6 py-5 pb-16">
           <Outlet />
         </main>

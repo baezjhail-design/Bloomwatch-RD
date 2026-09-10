@@ -39,6 +39,7 @@ function insightFromZona(z: ZonaVerde): ZoneInsight {
     temperatura_c: z.temperatura_c,
     calidad_tierra: z.calidad_tierra,
     fase_lunar: z.fase_lunar,
+    origen: z.origen,
     sintetico: z.sintetico,
   }
 }
@@ -91,6 +92,7 @@ export function CropMapPage() {
       temperatura_c: amb.temperatura_c,
       calidad_tierra: amb.calidad_tierra,
       fase_lunar: amb.fase_lunar,
+      origen: amb.origen,
       sintetico: amb.sintetico,
     })
     setDrawing(false)

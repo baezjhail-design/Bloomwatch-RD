@@ -5,6 +5,9 @@
  * Inputs:  n/a (type-only module).
  * Outputs: Exported interfaces + the DEMO_PREDIO_ID constant.
  */
+import type { MetaOrigen } from './origen'
+
+export type { MetaOrigen }
 
 export const DEMO_PREDIO_ID = 'demo-predio'
 
@@ -296,6 +299,7 @@ export interface AmbienteTerreno {
   temperatura_c: number
   fase_lunar: FaseLunar
   calidad_tierra: CalidadTierra
+  origen: MetaOrigen
   sintetico: boolean
 }
 
@@ -322,6 +326,7 @@ export interface ZonaVerde {
   temperatura_c: number
   calidad_tierra: CalidadTierra
   fase_lunar: FaseLunar
+  origen: MetaOrigen
   sintetico: boolean
 }
 

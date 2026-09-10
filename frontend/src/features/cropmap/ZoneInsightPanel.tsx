@@ -7,7 +7,8 @@
  */
 import { Panel } from '@/components/ui/Panel'
 import { Button } from '@/components/ui/Button'
-import type { CalidadTierra, Coordenada, FaseLunar } from '@/lib/types'
+import { OriginTag } from '@/components/ui/OriginTag'
+import type { CalidadTierra, Coordenada, FaseLunar, MetaOrigen } from '@/lib/types'
 
 export interface ZoneInsight {
   nombre: string
@@ -19,6 +20,7 @@ export interface ZoneInsight {
   temperatura_c: number
   calidad_tierra: CalidadTierra
   fase_lunar: FaseLunar
+  origen: MetaOrigen
   sintetico: boolean
 }
 
@@ -66,6 +68,9 @@ export function ZoneInsightPanel({
         </span>
       }
     >
+      <div className="mb-3">
+        <OriginTag origen={insight.origen} />
+      </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
         <Metric label="NDVI" value={insight.ndvi.toFixed(2)} />
         <Metric label="Humedad de suelo" value={`${insight.humedad_suelo_pct.toFixed(0)} %`} />

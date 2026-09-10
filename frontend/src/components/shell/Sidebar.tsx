@@ -8,6 +8,7 @@
 import { NavLink } from 'react-router-dom'
 
 import { NAV_GROUPS } from '@/app/nav'
+import { isDemoData, useProviders } from '@/hooks/useProviders'
 import { cn } from '@/lib/cn'
 
 export function Sidebar() {
@@ -69,25 +70,46 @@ function BrandMark() {
   )
 }
 
+const PROVIDER_LABEL: Record<string, string> = {
+  DemoRemoteProvider: 'satélite (demo)',
+  CopernicusProvider: 'Sentinel-2',
+  SentinelHubProvider: 'Sentinel Hub',
+  MockOperationalProvider: 'riego (demo)',
+  HttpOperationalProvider: 'sistema de riego',
+}
+
 function ConnectionPlug() {
+  const { data } = useProviders()
+  const demo = isDemoData(data)
+  const fuente = data
+    ? `${PROVIDER_LABEL[data.remote] ?? data.remote} + ${
+        PROVIDER_LABEL[data.operational] ?? data.operational
+      }`
+    : '…'
+
   return (
     <div className="mx-1.5 mb-0.5 mt-2.5 rounded-[7px] border border-hair-2 bg-[rgba(238,242,245,0.7)] px-3 py-2.5">
       <div className="flex items-center gap-2 text-[11.5px] font-semibold text-ink-2">
-        <SignalBars />
-        Conectado — sistema de riego
+        <SignalBars active={!demo} />
+        {demo ? 'Modo demostración' : 'Conectado — sistema de riego'}
       </div>
-      <p className="mt-1.5 text-[11px] text-ink-3">Fuente: satelital + operativa</p>
+      <p className="mt-1.5 text-[11px] text-ink-3">Fuente: {fuente}</p>
     </div>
   )
 }
 
-function SignalBars() {
+function SignalBars({ active }: { active: boolean }) {
   return (
     <span className="inline-flex h-[11px] items-end gap-[2px]" aria-hidden>
       {[35, 60, 85, 100].map((h, i) => (
         <span
           key={h}
-          className="w-[3px] animate-[sigpulse_1.8s_ease-in-out_infinite] bg-ok"
+          className={cn(
+            'w-[3px]',
+            active
+              ? 'animate-[sigpulse_1.8s_ease-in-out_infinite] bg-ok'
+              : 'bg-ink-4',
+          )}
           style={{ height: `${h}%`, animationDelay: `${i * 0.2}s` }}
         />
       ))}
