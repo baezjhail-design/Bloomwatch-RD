@@ -101,6 +101,24 @@
         ],
         "createdAt": "2026-09-10T01:42:54.055Z",
         "reason": "mockup mirrors the shipped .chip/.zlabel padding verbatim; not a new spacing choice"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "docs/superpowers/mockups/2026-09-09-satellite-view.html"
+        ],
+        "createdAt": "2026-09-10T02:33:23.752Z",
+        "reason": "remaining hit is rgba(23,42,66) = the shipped --shadow-panel elevation token (frontend/src/index.css) on .glass panels over the dark map pane; the app's established panel shadow, not an accent glow"
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          "docs/superpowers/mockups/2026-09-09-satellite-view.html"
+        ],
+        "createdAt": "2026-09-10T02:33:23.968Z",
+        "reason": "rail collapse/expand is the surface's intentional focal transition Jhail asked for; common sidebar pattern, and the real React components will call Leaflet map.invalidateSize() alongside the container transition"
       }
     ]
   }

@@ -35,7 +35,7 @@
     --crit: #b02a1f; --crit-tint: #f8e1de; --crit-line: #ecb3ac;
     --radius: 10px; --radius-sm: 7px; --radius-xs: 4px;
     --shadow-panel: 0 1px 1px rgba(23,42,66,.04), 0 10px 30px -8px rgba(23,42,66,.16);
-    --shadow-pop: 0 14px 34px -10px rgba(15,30,45,.4);
+    --shadow-pop: 0 8px 20px -6px rgba(0,0,0,.32);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     color-scheme: light;
   }
@@ -218,7 +218,7 @@
     padding: 5px 7px; background: rgba(255,255,255,.92); color: var(--ink);
     transition: box-shadow .16s, border-color .16s;
   }
-  .coordbox input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .coordbox input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
   .coordbox button {
     font-size: 11px; font-weight: 600; color: #fff; background: var(--accent);
     border: 0; border-radius: var(--radius-xs); padding: 5px 11px; cursor: pointer;
@@ -309,7 +309,7 @@
     border-radius: var(--radius-sm);
     transition: background .16s, transform .1s var(--ease-out), box-shadow .16s;
   }
-  .cta:hover { background: var(--accent-strong); box-shadow: 0 6px 18px -6px rgba(47,93,134,.6); }
+  .cta:hover { background: var(--accent-strong); box-shadow: 0 6px 16px -6px rgba(23,42,66,.28); }
   .cta:active { transform: scale(.985); }
 
   /* keyframes */
