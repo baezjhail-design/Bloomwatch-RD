@@ -1,13 +1,14 @@
-<title>Predicción &amp; Riego v2</title>
+<title>Predicciones y Riesgos</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;700&display=swap">
 <style>
   /* ------------------------------------------------------------------ *
-   * Mockup Fase D — "Predicción & riego" reescrito en dos pestañas     *
-   * (Predicciones / Riego) con los 14 apartados de la lista del        *
-   * negocio. Sistema existente: "glass sobre blueprint"                *
-   * (frontend/src/index.css). Charts SVG dibujados a escala.           *
-   * La IA RECOMIENDA, nunca ejecuta: las acciones de riego llevan la   *
-   * leyenda de decisión humana.                                        *
+   * Mockup Fase D, rev. 2 (feedback de Jhail):                         *
+   *  - "Predicciones" y "Riesgos" son DOS pantallas separadas en el    *
+   *    sidebar (INTELIGENCIA), una debajo de la otra. No son tabs.     *
+   *  - La pantalla "Riesgos" habla de RIESGO, no de riego: cada        *
+   *    tarjeta expresa un nivel o una señal de riesgo.                  *
+   *  - Valores agronómicos de tabaco investigados (ver pie).           *
+   * Sistema existente: "glass sobre blueprint" (frontend/src/index.css)*
    * ------------------------------------------------------------------ */
   :root {
     --font-sans: 'Fira Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -15,10 +16,8 @@
     --app-bg: #d3dde6;
     --panel: rgba(249, 252, 255, 0.46);
     --panel-2: rgba(238, 242, 245, 0.72);
-    --panel-blur: 24px;
-    --panel-highlight: rgba(255, 255, 255, 1);
-    --hair: #cdd6de; --hair-2: #bcc7d0;
-    --tick: rgba(47, 93, 134, 0.6);
+    --panel-blur: 24px; --panel-highlight: rgba(255, 255, 255, 1);
+    --hair: #cdd6de; --hair-2: #bcc7d0; --tick: rgba(47, 93, 134, 0.6);
     --ink: #1b2733; --ink-2: #46545f; --ink-3: #5c6b76; --ink-4: #8a97a1;
     --accent: #2f5d86; --accent-strong: #24486a; --accent-soft: #dfeaf3;
     --ok: #1c7a43; --ok-tint: #e3f1e8; --ok-line: #b6ddc6;
@@ -52,10 +51,8 @@
     box-shadow: var(--shadow-panel), inset 0 1px 0 var(--panel-highlight);
   }
   .reg { position: relative; }
-  .reg::before, .reg::after {
-    content: ''; position: absolute; width: 9px; height: 9px;
-    border: 1.5px solid var(--tick); pointer-events: none;
-  }
+  .reg::before, .reg::after { content: ''; position: absolute; width: 9px; height: 9px;
+    border: 1.5px solid var(--tick); pointer-events: none; }
   .reg::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
   .reg::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
 
@@ -63,52 +60,59 @@
   .crumb { font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
     text-transform: uppercase; color: var(--ink-3); margin: 0 0 4px; }
   h1 { font-size: 19px; font-weight: 700; margin: 0 0 2px; }
-  .sub { color: var(--ink-3); font-size: 12.5px; margin: 0 0 14px; }
+  .sub { color: var(--ink-3); font-size: 12.5px; margin: 0 0 16px; }
 
-  /* tabs */
-  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--hair-2); margin-bottom: 16px; }
-  .tab {
-    position: relative; border: 0; background: transparent; cursor: pointer; font: inherit;
-    font-size: 13px; font-weight: 600; color: var(--ink-3); padding: 8px 14px 11px;
-    transition: color .16s;
-  }
-  .tab:hover { color: var(--ink-2); }
-  .tab[aria-selected="true"] { color: var(--accent); }
-  .tab[aria-selected="true"]::after {
-    content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px;
-    background: var(--accent); border-radius: 1px;
-  }
-  .tab .count {
-    font-family: var(--font-mono); font-size: 10px; color: var(--ink-4);
-    margin-left: 6px; font-weight: 500;
-  }
-  .panelgroup { display: none; }
-  .panelgroup.active { display: block; animation: fade .28s var(--ease-out) both; }
-  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  /* nav illustration — two stacked sidebar items */
+  .navnote { display: flex; gap: 14px; align-items: center; margin: 0 0 20px;
+    padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--hair);
+    background: rgba(255,255,255,.5); font-size: 11.5px; color: var(--ink-3); }
+  .navmini { width: 172px; flex: none; border-radius: var(--radius-sm); padding: 7px;
+    background: var(--panel-2); border: 1px solid var(--hair-2); }
+  .navmini .h { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--ink-4); padding: 2px 6px 4px; }
+  .navmini a { display: flex; align-items: center; gap: 7px; padding: 5px 7px;
+    font-size: 11.5px; color: var(--ink-2); border-radius: 5px; }
+  .navmini a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .navmini a i { width: 12px; height: 12px; border: 1.5px solid currentColor; border-radius: 3px; opacity:.7; }
 
-  /* card grid */
+  section.screen { margin-bottom: 30px; }
+  .shead { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; }
+  .shead h2 { font-size: 15px; font-weight: 700; margin: 0; }
+  .shead .badge { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase;
+    letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--hair-2);
+    color: var(--ink-3); background: rgba(255,255,255,.5); }
+  .shead .line { flex: 1; height: 1px; background: var(--hair); align-self: center; }
+
   .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
   .card { border-radius: var(--radius); padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; }
-  .c2 { grid-column: span 2; } .c3 { grid-column: span 3; } .c4 { grid-column: span 4; } .c6 { grid-column: span 6; }
-  @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, 1fr); } .c2,.c3,.c4,.c6 { grid-column: span 2; } }
+  .c2 { grid-column: span 2; } .c3 { grid-column: span 3; } .c4 { grid-column: span 4; }
+  @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, 1fr); } .c2,.c3,.c4 { grid-column: span 2; } }
 
   .chead { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
   .chead .idx { font-family: var(--font-mono); font-size: 10px; color: var(--ink-4); }
-  .chead h3 { font-size: 12.5px; font-weight: 700; margin: 1px 0 0; letter-spacing: .01em; }
-  .chip {
-    font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; text-transform: uppercase;
+  .chead h3 { font-size: 12.5px; font-weight: 700; margin: 1px 0 0; }
+  .chip { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; text-transform: uppercase;
     letter-spacing: .04em; display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 6px; border-radius: var(--radius-xs); border: 1px solid; white-space: nowrap;
-  }
+    padding: 2px 6px; border-radius: var(--radius-xs); border: 1px solid; white-space: nowrap; }
   .chip.sat { border-color: rgba(47,93,134,.4); background: var(--accent-soft); color: var(--accent); }
   .chip.model { border-color: var(--hair-2); background: var(--panel-2); color: var(--ink-2); }
-  .chip.syn { border-style: dashed; border-color: var(--warn-line); background: var(--warn-tint); color: var(--warn); }
+  .chip.risk { border-color: var(--crit-line); background: var(--crit-tint); color: var(--crit); }
+  .chip.riskw { border-color: var(--warn-line); background: var(--warn-tint); color: var(--warn); }
 
-  .big { font-family: var(--font-mono); font-size: 26px; font-weight: 700; line-height: 1; }
+  .big { font-family: var(--font-mono); font-size: 25px; font-weight: 700; line-height: 1; }
   .big small { font-size: 12px; font-weight: 500; color: var(--ink-3); }
   .ci { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
   .ci b { color: var(--ink-2); }
   .delta-up { color: var(--ok); } .delta-dn { color: var(--crit); }
+
+  /* risk meter — a segmented gauge, shape carries level not just colour */
+  .rmeter { display: flex; gap: 3px; margin-top: 2px; }
+  .rmeter i { flex: 1; height: 6px; border-radius: 2px; background: var(--panel-2); }
+  .rmeter.lvl1 i:nth-child(-n+1) { background: var(--ok); }
+  .rmeter.lvl2 i:nth-child(-n+2) { background: var(--warn); }
+  .rmeter.lvl3 i:nth-child(-n+3) { background: var(--warn); }
+  .rmeter.lvl4 i { background: var(--crit); }
+  .rlabel { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing:.05em; }
 
   svg.chart { display: block; width: 100%; overflow: visible; }
   .axis { stroke: var(--hair-2); stroke-width: 1; }
@@ -119,7 +123,7 @@
   .barrow .name { width: 34px; font-family: var(--font-mono); color: var(--ink-3); }
   .barrow .track { flex: 1; height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; }
   .barrow .fill { height: 100%; border-radius: 4px; }
-  .barrow .val { width: 46px; text-align: right; font-family: var(--font-mono); color: var(--ink-2); }
+  .barrow .val { width: 52px; text-align: right; font-family: var(--font-mono); color: var(--ink-2); }
 
   .rank { display: flex; flex-direction: column; gap: 5px; }
   .rank .r { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
@@ -131,102 +135,96 @@
   .heat i { aspect-ratio: 1; border-radius: 2px; }
 
   .queue { display: flex; flex-direction: column; }
-  .queue .q { display: flex; align-items: center; gap: 9px; padding: 6px 0; border-bottom: 1px solid var(--hair); font-size: 11.5px; }
+  .queue .q { display: flex; align-items: center; gap: 9px; padding: 6px 0;
+    border-bottom: 1px solid var(--hair); font-size: 11.5px; }
   .queue .q:last-child { border-bottom: 0; }
-  .queue .q .n { font-family: var(--font-mono); font-weight: 700; color: var(--accent); width: 16px; }
+  .queue .q .n { font-family: var(--font-mono); font-weight: 700; color: var(--crit); width: 16px; }
   .queue .q .why { color: var(--ink-3); font-size: 10.5px; margin-left: auto; }
 
-  .human {
-    font-size: 10px; color: var(--ink-3); background: var(--accent-soft);
+  .human { font-size: 10px; color: var(--ink-3); background: var(--accent-soft);
     border: 1px solid rgba(47,93,134,.25); border-radius: var(--radius-xs);
-    padding: 5px 8px; display: flex; gap: 6px; align-items: baseline;
-  }
+    padding: 5px 8px; display: flex; gap: 6px; align-items: baseline; }
   .human b { color: var(--accent-strong); }
   .actions { display: flex; gap: 6px; margin-top: 2px; }
   .btn { border: 0; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600;
     padding: 6px 10px; border-radius: var(--radius-xs); }
-  .btn.p { background: var(--accent); color: #fff; }
-  .btn.g { background: var(--panel-2); color: var(--ink-2); border: 1px solid var(--hair-2); }
-
+  .btn.p { background: var(--accent); color: #fff; } .btn.g { background: var(--panel-2);
+    color: var(--ink-2); border: 1px solid var(--hair-2); }
   .slider { -webkit-appearance: none; width: 100%; height: 4px; border-radius: 2px;
     background: linear-gradient(90deg, var(--accent) 62%, var(--hair-2) 62%); outline: none; }
   .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px;
     border-radius: 50%; background: #fff; border: 2px solid var(--accent); cursor: pointer; }
-
   .alert { display: flex; gap: 8px; align-items: baseline; font-size: 11.5px;
     padding: 7px 9px; border-radius: var(--radius-xs); border: 1px solid; }
   .alert.warn { background: var(--warn-tint); border-color: var(--warn-line); color: var(--warn); }
   .alert.crit { background: var(--crit-tint); border-color: var(--crit-line); color: var(--crit); }
   .alert .g { font-family: var(--font-mono); font-weight: 700; }
 
-  .foot { margin-top: 20px; font-size: 11.5px; color: var(--ink-3); line-height: 1.65; }
+  .foot { margin-top: 22px; font-size: 11.5px; color: var(--ink-3); line-height: 1.65; }
   .foot b { color: var(--ink-2); }
+  .foot .src { color: var(--ink-4); font-size: 10.5px; }
   @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
 
 <div class="wrap">
-  <p class="crumb">Inteligencia · Predicción &amp; riego</p>
-  <h1>Predicción &amp; riego — reescrito en dos pestañas</h1>
-  <p class="sub">Mockup Fase D para revisión. 14 apartados nuevos. Toda predicción muestra intervalo + confianza. La IA recomienda, nunca ejecuta.</p>
+  <p class="crumb">Inteligencia</p>
+  <h1>Predicciones y Riesgos — dos pantallas separadas</h1>
+  <p class="sub">Mockup Fase D rev. 2. Ya no son pestañas: son dos ítems del sidebar, uno debajo del otro. Toda predicción muestra intervalo + confianza. La IA recomienda, nunca ejecuta.</p>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" aria-selected="true" onclick="pick(this,'preds')">Predicciones <span class="count">7</span></button>
-    <button class="tab" role="tab" aria-selected="false" onclick="pick(this,'riego')">Riego <span class="count">7</span></button>
+  <div class="navnote">
+    <div class="navmini">
+      <div class="h">Inteligencia</div>
+      <a><i></i>Recomendaciones IA</a>
+      <a class="on"><i></i>Predicciones</a>
+      <a class="on"><i></i>Riesgos</a>
+    </div>
+    <span>En el sidebar, bajo <b>INTELIGENCIA</b>, «Predicción &amp; riego» se divide en <b>Predicciones</b> y <b>Riesgos</b>, una debajo de la otra. Rutas <span class="mono">/predicciones</span> y <span class="mono">/riesgos</span>.</span>
   </div>
 
-  <!-- ================= PREDICCIONES ================= -->
-  <div class="panelgroup active" id="preds">
+  <!-- ================= PANTALLA: PREDICCIONES ================= -->
+  <section class="screen">
+    <div class="shead"><h2>Pantalla · Predicciones</h2><span class="badge">7 apartados</span><span class="line"></span></div>
     <div class="grid">
 
-      <!-- 1. Curva de crecimiento proyectada vs real -->
       <div class="card glass reg c4">
-        <div class="chead">
-          <div><span class="idx">01</span><h3>Curva de crecimiento — proyectada vs real</h3></div>
-          <span class="chip sat">◈ Satélite · hace 3 d</span>
-        </div>
+        <div class="chead"><div><span class="idx">01</span><h3>Curva de crecimiento — proyectada vs real</h3></div><span class="chip sat">◈ Satélite · hace 3 d</span></div>
         <svg class="chart" viewBox="0 0 460 150" preserveAspectRatio="none" height="150">
           <line class="axis" x1="34" y1="6" x2="34" y2="126"/><line class="axis" x1="34" y1="126" x2="452" y2="126"/>
           <line class="gridln" x1="34" y1="66" x2="452" y2="66"/><line class="gridln" x1="34" y1="96" x2="452" y2="96"/>
           <text class="lbl" x="4" y="12">0.9</text><text class="lbl" x="4" y="99">0.4</text><text class="lbl" x="4" y="129">0.1</text>
-          <!-- expected phenology (dashed) -->
           <path d="M34,120 C120,110 180,74 240,54 C300,36 380,26 452,22" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="5 4"/>
-          <!-- observed NDVI (solid, slightly ahead) -->
           <path d="M34,118 C120,104 180,66 240,44 C300,30 380,24 452,20" fill="none" stroke="var(--accent)" stroke-width="2"/>
           <circle cx="452" cy="20" r="2.5" fill="var(--accent)"/>
-          <text class="lbl" x="40" y="140">día 0</text><text class="lbl" x="410" y="140">día 96</text>
+          <text class="lbl" x="40" y="140">día 0 (trasplante)</text><text class="lbl" x="392" y="140">día 96</text>
         </svg>
-        <div class="ci">Zona <b>B2</b>: <b style="color:var(--ok)">adelantada</b> +4 días vs fenología esperada · <span class="chip model" style="border:0;padding:0">confianza 71%</span></div>
+        <div class="ci">Fenología esperada (línea punteada) vs NDVI observado. Zona <b>B2</b>: <b style="color:var(--ok)">adelantada</b> +4 días · confianza 71%.</div>
       </div>
 
-      <!-- 2. Yield forecast -->
       <div class="card glass reg c2">
         <div class="chead"><div><span class="idx">02</span><h3>Rendimiento estimado</h3></div><span class="chip model">◱ Modelo</span></div>
-        <div class="big">21.4 <small>qq/ha</small></div>
-        <div class="ci"><b>Intervalo 18.2 – 24.1</b> · confianza 62%</div>
+        <div class="big">41 <small>qq/ha</small></div>
+        <div class="ci"><b>Intervalo 35 – 47</b> · confianza 62%</div>
         <div style="display:flex;flex-direction:column;gap:4px;margin-top:2px">
-          <div class="barrow"><span class="name">A1</span><span class="track"><span class="fill" style="width:82%;background:var(--ok)"></span></span><span class="val">23.1</span></div>
-          <div class="barrow"><span class="name">C3</span><span class="track"><span class="fill" style="width:68%;background:var(--warn)"></span></span><span class="val">19.0</span></div>
-          <div class="barrow"><span class="name">E1</span><span class="track"><span class="fill" style="width:48%;background:var(--crit)"></span></span><span class="val">13.4</span></div>
+          <div class="barrow"><span class="name">A1</span><span class="track"><span class="fill" style="width:82%;background:var(--ok)"></span></span><span class="val">46 qq</span></div>
+          <div class="barrow"><span class="name">C3</span><span class="track"><span class="fill" style="width:64%;background:var(--warn)"></span></span><span class="val">37 qq</span></div>
+          <div class="barrow"><span class="name">E1</span><span class="track"><span class="fill" style="width:42%;background:var(--crit)"></span></span><span class="val">26 qq</span></div>
         </div>
-        <div class="ci">Base: NDVI acumulado + grados-día (GDD). Traduce lo técnico en quintales para el dueño.</div>
+        <div class="ci">NDVI acumulado + grados-día. Traduce lo técnico en quintales para el dueño.</div>
       </div>
 
-      <!-- 3. Días para el próximo hito fenológico -->
       <div class="card glass reg c2">
         <div class="chead"><div><span class="idx">03</span><h3>Próximo hito fenológico</h3></div><span class="chip model">◱ GDD</span></div>
-        <div class="big">~9 <small>días a floración</small></div>
-        <svg class="chart" viewBox="0 0 200 12" height="12"><rect x="0" y="3" width="200" height="6" rx="3" fill="var(--panel-2)"/><rect x="0" y="3" width="132" height="6" rx="3" fill="var(--accent)"/></svg>
-        <div class="ci">1180 / 1500 GDD acumulados (base 10 °C, tabaco). Maduración ~34 d · cosecha ~71 d. No es fecha de calendario.</div>
+        <div class="big">~7 <small>días a floración</small></div>
+        <svg class="chart" viewBox="0 0 200 12" height="12"><rect x="0" y="3" width="200" height="6" rx="3" fill="var(--panel-2)"/><rect x="0" y="3" width="150" height="6" rx="3" fill="var(--accent)"/></svg>
+        <div class="ci">460 / 560 GDD acumulados (base 10 °C). Maduración ~28 d · cosecha ~68 d. No es fecha de calendario.</div>
       </div>
 
-      <!-- 4. Detección de anomalías de crecimiento -->
       <div class="card glass reg c2">
         <div class="chead"><div><span class="idx">04</span><h3>Anomalías de crecimiento</h3></div><span class="chip sat">◈ Satélite</span></div>
-        <div class="alert warn"><span class="g">▲</span><span><b>C1</b> — NDVI −0.11 en 6 días, esperado −0.03 para esta etapa. Señal temprana de plaga o estrés.</span></div>
-        <div class="ci">Alerta cuando el NDVI cae más de lo esperable para la etapa del cultivo, antes de ser visible a simple vista.</div>
+        <div class="alert warn"><span class="g">▲</span><span><b>C1</b> — NDVI −0.11 en 6 días, esperado −0.03 para esta etapa. Señal temprana de plaga o estrés antes de ser visible.</span></div>
+        <div class="ci">Alerta cuando el NDVI cae más de lo esperable para la etapa del cultivo.</div>
       </div>
 
-      <!-- 5. Ranking de zonas por trayectoria -->
       <div class="card glass reg c2">
         <div class="chead"><div><span class="idx">05</span><h3>Ranking por trayectoria</h3></div><span class="chip sat">◈ Satélite</span></div>
         <div class="rank">
@@ -238,7 +236,6 @@
         <div class="ci">Quién mejora y quién empeora en los últimos días — no solo el estado puntual.</div>
       </div>
 
-      <!-- 6. Mapa de confianza del modelo -->
       <div class="card glass reg c2">
         <div class="chead"><div><span class="idx">06</span><h3>Confianza del modelo por zona</h3></div><span class="chip model">◱ Modelo</span></div>
         <div class="heat">
@@ -247,30 +244,29 @@
           <i style="background:#3f9a5f"></i><i style="background:#7bbf90"></i><i style="background:#c9a15a"></i><i style="background:#1c7a43"></i><i style="background:#3f9a5f"></i><i style="background:#1c7a43"></i>
           <i style="background:#e8b96f"></i><i style="background:#d98f3a"></i><i style="background:#7bbf90"></i><i style="background:#3f9a5f"></i><i style="background:#1c7a43"></i><i style="background:#3f9a5f"></i>
         </div>
-        <div class="ci">Verde = mucho historial real (predicción confiable) · ámbar = pocos días de datos. No es lo mismo predecir con 30 días que con 3.</div>
+        <div class="ci">Verde = mucho historial real (predicción confiable) · ámbar = pocos días de datos.</div>
       </div>
 
-      <!-- 7. Factores de influencia -->
       <div class="card glass reg c2">
         <div class="chead"><div><span class="idx">07</span><h3>Factores de influencia — zona C1</h3></div><span class="chip model">◱ Modelo</span></div>
         <div style="display:flex;flex-direction:column;gap:5px">
-          <div class="barrow"><span class="name" style="width:78px">Sin riego 14 h</span><span class="track"><span class="fill" style="width:74%;background:var(--accent)"></span></span><span class="val">0.42</span></div>
-          <div class="barrow"><span class="name" style="width:78px">Temperatura</span><span class="track"><span class="fill" style="width:41%;background:var(--accent)"></span></span><span class="val">0.23</span></div>
-          <div class="barrow"><span class="name" style="width:78px">Humedad</span><span class="track"><span class="fill" style="width:22%;background:var(--accent)"></span></span><span class="val">0.12</span></div>
+          <div class="barrow"><span class="name" style="width:82px">Sin riego 14 h</span><span class="track"><span class="fill" style="width:74%;background:var(--accent)"></span></span><span class="val">0.42</span></div>
+          <div class="barrow"><span class="name" style="width:82px">Temperatura</span><span class="track"><span class="fill" style="width:41%;background:var(--accent)"></span></span><span class="val">0.23</span></div>
+          <div class="barrow"><span class="name" style="width:82px">Humedad</span><span class="track"><span class="fill" style="width:22%;background:var(--accent)"></span></span><span class="val">0.12</span></div>
         </div>
         <div class="ci">Qué variable pesó más en la predicción de esa zona — el "por qué", no solo el "qué".</div>
       </div>
 
     </div>
-  </div>
+  </section>
 
-  <!-- ================= RIEGO ================= -->
-  <div class="panelgroup" id="riego">
+  <!-- ================= PANTALLA: RIESGOS ================= -->
+  <section class="screen">
+    <div class="shead"><h2>Pantalla · Riesgos</h2><span class="badge">7 apartados · nivel de riesgo</span><span class="line"></span></div>
     <div class="grid">
 
-      <!-- 1. Plan vs ejecutado -->
       <div class="card glass reg c4">
-        <div class="chead"><div><span class="idx">01</span><h3>Plan vs ejecutado — sistema de riego externo</h3></div><span class="chip sat">◈ Operativo</span></div>
+        <div class="chead"><div><span class="idx">01</span><h3>Riesgo operativo — plan vs ejecutado</h3></div><span class="chip risk">▲ Riesgo alto</span></div>
         <svg class="chart" viewBox="0 0 460 130" height="130">
           <line class="axis" x1="30" y1="6" x2="30" y2="104"/><line class="axis" x1="30" y1="104" x2="452" y2="104"/>
           <g>
@@ -282,58 +278,57 @@
           </g>
           <text class="lbl" x="52" y="118">lun</text><text class="lbl" x="122" y="118">mar</text><text class="lbl" x="192" y="118">mié</text><text class="lbl" x="262" y="118">jue</text><text class="lbl" x="332" y="118">vie</text>
           <rect x="200" y="66" width="30" height="38" fill="none" stroke="var(--crit)" stroke-width="1.5" stroke-dasharray="3 2"/>
-          <text class="lbl" x="234" y="80" style="fill:var(--crit)">−43% mié</text>
+          <text class="lbl" x="234" y="80" style="fill:var(--crit)">desvío −43%</text>
         </svg>
-        <div class="ci"><span style="color:var(--accent)">■</span> recomendado &nbsp; <span style="color:var(--ink-3)">■</span> ejecutado por el sistema del socio. El desvío del miércoles se marca como riesgo operativo.</div>
+        <div class="ci"><span style="color:var(--accent)">■</span> recomendado &nbsp; <span style="color:var(--ink-3)">■</span> ejecutado por el sistema del socio. Un desvío grande y sostenido es la señal de riesgo: el cultivo no recibió lo que necesitaba.</div>
       </div>
 
-      <!-- 2. Estimador de ahorro de agua -->
       <div class="card glass reg c2">
-        <div class="chead"><div><span class="idx">02</span><h3>Ahorro de agua estimado</h3></div><span class="chip model">◱ Modelo</span></div>
-        <div class="big delta-up">+184 <small>m³ / semana</small></div>
-        <div class="ci">Siguiendo la recomendación vs el patrón histórico de riego. <b>El gancho comercial más fuerte del módulo</b>: cuantifica recurso ahorrado.</div>
-        <svg class="chart" viewBox="0 0 200 30" height="30"><rect x="0" y="4" width="200" height="9" rx="2" fill="var(--panel-2)"/><rect x="0" y="4" width="128" height="9" rx="2" fill="var(--ink-3)"/><text class="lbl" x="0" y="26">histórico 612 m³</text><rect x="0" y="17" width="200" height="0" /><rect x="0" y="4" width="200" height="9" rx="2" fill="none"/><rect x="0" y="17" width="90" height="9" rx="2" fill="var(--ok)"/><text class="lbl" x="96" y="26" style="fill:var(--ok)">recom. 428 m³</text></svg>
+        <div class="chead"><div><span class="idx">02</span><h3>Agua en riesgo — ahorro vs desperdicio</h3></div><span class="chip riskw">◱ Económico</span></div>
+        <div class="big delta-up">−184 <small>m³ / semana en riesgo de desperdicio</small></div>
+        <div class="ci">Litros que se pierden regando por encima del óptimo, valorizados. <b>El número que le importa al dueño.</b></div>
+        <svg class="chart" viewBox="0 0 200 30" height="30">
+          <rect x="0" y="4" width="200" height="9" rx="2" fill="var(--panel-2)"/><rect x="0" y="4" width="128" height="9" rx="2" fill="var(--ink-3)"/><text class="lbl" x="0" y="26">patrón actual 612 m³</text>
+          <rect x="0" y="17" width="90" height="9" rx="2" fill="var(--ok)"/><text class="lbl" x="96" y="26" style="fill:var(--ok)">óptimo 428 m³</text>
+        </svg>
       </div>
 
-      <!-- 3. Balance hídrico por zona -->
       <div class="card glass reg c2">
-        <div class="chead"><div><span class="idx">03</span><h3>Balance hídrico</h3></div><span class="chip sat">◈ + clima</span></div>
-        <div style="display:flex;flex-direction:column;gap:5px">
-          <div class="barrow"><span class="name">B2</span><span class="track"><span class="fill" style="width:70%;background:var(--ok)"></span></span><span class="val delta-up">+3 mm</span></div>
-          <div class="barrow"><span class="name">C1</span><span class="track"><span class="fill" style="width:38%;background:var(--crit)"></span></span><span class="val delta-dn">−9 mm</span></div>
-          <div class="barrow"><span class="name">D3</span><span class="track"><span class="fill" style="width:52%;background:var(--warn)"></span></span><span class="val delta-dn">−4 mm</span></div>
+        <div class="chead"><div><span class="idx">03</span><h3>Nivel de riesgo hídrico por zona</h3></div><span class="chip sat">◈ + clima</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div><div class="barrow"><span class="name">C1</span><span class="track"><span class="fill" style="width:88%;background:var(--crit)"></span></span><span class="val delta-dn">−9 mm</span></div><div class="rmeter lvl4"><i></i><i></i><i></i><i></i></div></div>
+          <div><div class="barrow"><span class="name">D3</span><span class="track"><span class="fill" style="width:56%;background:var(--warn)"></span></span><span class="val delta-dn">−4 mm</span></div><div class="rmeter lvl2"><i></i><i></i><i></i><i></i></div></div>
+          <div><div class="barrow"><span class="name">B2</span><span class="track"><span class="fill" style="width:24%;background:var(--ok)"></span></span><span class="val delta-up">+3 mm</span></div><div class="rmeter lvl1"><i></i><i></i><i></i><i></i></div></div>
         </div>
-        <div class="ci">Agua aportada (riego + lluvia) contra demanda (ET del cultivo). Déficit o superávit real por zona.</div>
+        <div class="ci">Balance = agua aportada (riego + lluvia) − demanda (ET del cultivo). El déficit se lee como nivel de riesgo.</div>
       </div>
 
-      <!-- 4. Integración con pronóstico de lluvia -->
       <div class="card glass reg c2">
-        <div class="chead"><div><span class="idx">04</span><h3>Ajuste por lluvia</h3></div><span class="chip sat">◈ Open-Meteo</span></div>
-        <div class="alert warn"><span class="g">☂</span><span>Lluvia esperada <b>6.4 mm</b> en 3 h. La recomendación de riego para B2, D3 se <b>pausa automáticamente</b>.</span></div>
+        <div class="chead"><div><span class="idx">04</span><h3>Riesgo de desperdicio por lluvia</h3></div><span class="chip sat">◈ Open-Meteo</span></div>
+        <div class="alert warn"><span class="g">☂</span><span>Lluvia esperada <b>6.4 mm</b> en 3 h. Regar ahora B2, D3 sería desperdicio — la recomendación se <b>pausa</b>.</span></div>
         <div class="human"><b>Sugerencia</b><span>La decisión final la toma el profesional a cargo.</span></div>
       </div>
 
-      <!-- 5. Cola de priorización 24 h -->
       <div class="card glass reg c2">
-        <div class="chead"><div><span class="idx">05</span><h3>Cola de riego · próximas 24 h</h3></div><span class="chip model">◱ Riesgo</span></div>
+        <div class="chead"><div><span class="idx">05</span><h3>Cola de prioridad por riesgo · 24 h</h3></div><span class="chip risk">▲ Riesgo</span></div>
         <div class="queue">
-          <div class="q"><span class="n">1</span><b>C1</b><span class="why">déficit −9 mm · sin riego 14 h</span></div>
-          <div class="q"><span class="n">2</span><b>E1</b><span class="why">trayectoria ↓ · crítico</span></div>
+          <div class="q"><span class="n">1</span><b>C1</b><span class="why">déficit −9 mm · trayectoria ↓ · sin riego 14 h</span></div>
+          <div class="q"><span class="n">2</span><b>E1</b><span class="why">crítico · trayectoria ↓</span></div>
           <div class="q"><span class="n">3</span><b>D3</b><span class="why">déficit −4 mm</span></div>
           <div class="q"><span class="n">4</span><b>A4</b><span class="why">preventivo</span></div>
         </div>
-        <div class="ci">Qué zona regar primero hoy, priorizada por riesgo — no un semáforo de estado.</div>
+        <div class="ci">Qué zona atender primero hoy, ordenada por nivel de riesgo — no un semáforo de estado.</div>
       </div>
 
-      <!-- 6. Simulador "qué pasaría si" -->
       <div class="card glass reg c4">
-        <div class="chead"><div><span class="idx">06</span><h3>Simulador — ¿qué pasaría si?</h3></div><span class="chip model">◱ Proyección</span></div>
+        <div class="chead"><div><span class="idx">06</span><h3>Simulador de riesgo — ¿qué pasaría si?</h3></div><span class="chip model">◱ Proyección</span></div>
         <div style="display:flex;gap:16px;align-items:flex-end">
           <div style="flex:1">
-            <div class="ci" style="margin-bottom:6px">Dosis propuesta: <b class="mono">1.6 L/m²</b> &nbsp;→&nbsp; ajustá y mirá la humedad resultante</div>
+            <div class="ci" style="margin-bottom:6px">Dosis propuesta: <b class="mono">1.6 L/m²</b> &nbsp;→&nbsp; ajustá y mirá si la zona sale de la banda de riesgo</div>
             <input class="slider" type="range" min="0" max="30" value="19" aria-label="Dosis L/m2">
             <svg class="chart" viewBox="0 0 300 90" height="90" style="margin-top:6px">
               <line class="axis" x1="26" y1="4" x2="26" y2="72"/><line class="axis" x1="26" y1="72" x2="296" y2="72"/>
+              <rect x="26" y="52" width="270" height="20" fill="var(--crit-tint)"/><text class="lbl" x="30" y="66" style="fill:var(--crit)">banda de riesgo</text>
               <path d="M26,58 C70,54 90,30 130,26 C180,22 240,30 296,34" fill="none" stroke="var(--accent)" stroke-width="2"/>
               <path d="M26,58 C70,55 90,40 130,40 C180,42 240,50 296,54" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-dasharray="4 3"/>
               <text class="lbl" x="30" y="86">ahora</text><text class="lbl" x="140" y="86">+6 h</text><text class="lbl" x="260" y="86">+24 h</text>
@@ -341,38 +336,34 @@
           </div>
           <div style="width:120px">
             <div class="big">46 <small>% humedad a +6 h</small></div>
-            <div class="ci"><b>Intervalo 41 – 51 %</b></div>
+            <div class="ci"><b>Intervalo 41 – 51 %</b> · sale de la banda</div>
             <div class="human" style="margin-top:8px"><b>Read-only</b><span>No compromete nada real.</span></div>
           </div>
         </div>
       </div>
 
-      <!-- 7. Alertas de patrón -->
       <div class="card glass reg c2">
-        <div class="chead"><div><span class="idx">07</span><h3>Alertas de patrón</h3></div><span class="chip model">◱ Semanas</span></div>
-        <div class="alert crit"><span class="g">◼</span><span><b>E1</b> — sub-riego sostenido 3 semanas. Revisar hardware o lógica de esa zona.</span></div>
+        <div class="chead"><div><span class="idx">07</span><h3>Alertas de patrón — riesgo de hardware/lógica</h3></div><span class="chip risk">▲ Revisar</span></div>
+        <div class="alert crit"><span class="g">◼</span><span><b>E1</b> — sub-riego sostenido 3 semanas. Algo en el hardware o la lógica de esa zona necesita revisión.</span></div>
         <div class="alert warn"><span class="g">▲</span><span><b>A2</b> — sobre-riego leve sostenido 2 semanas.</span></div>
       </div>
 
     </div>
 
     <div class="actions" style="margin-top:14px">
-      <button class="btn p">Aprobar y enviar al sistema de riego</button>
+      <button class="btn p">Aprobar mitigación y enviar al sistema de riego</button>
       <button class="btn g">Descartar</button>
     </div>
-    <p class="ci" style="margin-top:6px"><b>Aprobar</b> pide confirmación explícita en un diálogo y recién ahí llama a <span class="mono">POST /api/recomendaciones/{id}/aprobar</span>. Ningún camino envía riego sin ese paso humano.</p>
-  </div>
+    <p class="ci" style="margin-top:6px"><b>Aprobar</b> pide confirmación explícita en un diálogo y recién ahí llama a <span class="mono">POST /api/recomendaciones/{id}/aprobar</span>. Ningún camino envía una acción al sistema externo sin ese paso humano.</p>
+  </section>
 
   <p class="foot">
-    <b>Supuestos agronómicos a confirmar (tabaco):</b> base GDD 10 °C · GDD a floración ≈ 1500, maduración ≈ 2600, cosecha ≈ 3600 · rendimiento de referencia ≈ 20 qq/ha · Kc por etapa (0.4 / 0.8 / 1.15 / 0.75). Si tenés valores distintos del socio, los ajusto en el sub-spec de la fase.<br>
-    <b>Backend nuevo:</b> <span class="mono">ml/phenology.py</span> (GDD, curva esperada, hitos), <span class="mono">ml/yield_forecast.py</span>, servicios <span class="mono">fenologia · rendimiento · balance_hidrico · riego_analytics</span>, router <span class="mono">/api/predios/{id}/riego/*</span>. La capa predictiva siempre devuelve intervalo + confianza.<br>
-    <b>Modo Operate:</b> resumen antes que detalle, estado en forma además de número, animación solo en cambio de tab y trazado de charts. <span class="mono">prefers-reduced-motion</span> respetado.
+    <b>Valores agronómicos investigados — tabaco de cigarro, valle del Cibao (RD):</b><br>
+    · Base GDD <b>10 °C</b> (50 °F), corte superior 30 °C. Media diaria óptima 20–30 °C.<br>
+    · Hitos desde el trasplante (a ~24 °C media ≈ 14 GDD/día): <b>floración ≈ 560 GDD (~40 d)</b>, maduración ≈ 950 GDD (~68 d), última cosecha ≈ 1500 GDD (~100–115 d). El botón floral aparece a los 35–40 d según variedad.<br>
+    · Kc FAO-56 por etapa: inicial <b>0.35</b> (10 d) · desarrollo <b>0.75</b> (30 d) · media <b>1.10</b> (35 d) · final <b>0.90</b> (35 d) · cosecha 0.80. Máxima demanda de agua 50–70 d post-trasplante.<br>
+    · Rendimiento de referencia: <b>≈ 40 qq/ha</b> de hoja curada (≈ 1.8 t/ha). Es el número más blando; se ajusta con datos reales del predio.<br>
+    <span class="src">Fuentes: FAO Irrigation &amp; Drainage Paper 56 (Kc de tabaco) · Map My Crop / La Aurora Cigars / CigarsLover (calendario del cultivo en RD). Todos los valores viven en <span class="mono">crop_profiles.py</span>, editables en una línea, y se marcan como "referencia" en la UI.</span><br><br>
+    <b>Backend nuevo:</b> <span class="mono">ml/phenology.py</span> (GDD, curva esperada, hitos), <span class="mono">ml/yield_forecast.py</span>, servicios <span class="mono">fenologia · rendimiento · balance_hidrico · riesgo_analytics</span>, routers <span class="mono">/api/predios/{id}/prediccion/*</span> y <span class="mono">/riesgos/*</span>. La capa predictiva siempre devuelve intervalo + confianza.
   </p>
 </div>
-
-<script>
-  function pick(btn, id) {
-    for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', t === btn)
-    for (const g of document.querySelectorAll('.panelgroup')) g.classList.toggle('active', g.id === id)
-  }
-</script>
