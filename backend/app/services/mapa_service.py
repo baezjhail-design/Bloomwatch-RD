@@ -91,6 +91,7 @@ def build_zonas_verdes(bbox_raw: str | None, limit: int = 14) -> ZonasVerdesResp
                     hectareas=amb.hectareas,
                     ndvi=amb.ndvi,
                     ndwi=amb.ndwi,
+                    ndvi_serie_14d=amb.ndvi_serie_14d,
                     humedad_suelo_pct=amb.humedad_suelo_pct,
                     temperatura_c=amb.temperatura_c,
                     et0_mm=amb.et0_mm,

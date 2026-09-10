@@ -295,11 +295,16 @@ export interface AmbienteTerreno {
   lon: number
   hectareas: number
   ndvi: number
+  ndwi: number
+  ndvi_serie_14d: number[]
   humedad_suelo_pct: number
   temperatura_c: number
+  et0_mm: number
+  lluvia_mm_prox_24h: number
   fase_lunar: FaseLunar
   calidad_tierra: CalidadTierra
   origen: MetaOrigen
+  origen_clima: MetaOrigen
   sintetico: boolean
 }
 
@@ -322,11 +327,16 @@ export interface ZonaVerde {
   poligono: Coordenada[]
   hectareas: number
   ndvi: number
+  ndwi: number
+  ndvi_serie_14d: number[]
   humedad_suelo_pct: number
   temperatura_c: number
+  et0_mm: number
+  lluvia_mm_prox_24h: number
   calidad_tierra: CalidadTierra
   fase_lunar: FaseLunar
   origen: MetaOrigen
+  origen_clima: MetaOrigen
   sintetico: boolean
 }
 
@@ -334,6 +344,22 @@ export interface ZonasVerdesResponse {
   bbox: number[]
   generado_en: string
   zonas: ZonaVerde[]
+}
+
+// --- Vista satelital: capturas + capas de tiles ---
+
+export interface CapturaSatelital {
+  fecha: string
+  nubosidad_pct: number
+  fuente: string
+}
+
+export interface TileLayer {
+  id: string
+  nombre: string
+  url_template: string
+  attribution: string
+  tipo: 'visual' | 'indice'
 }
 
 /** Grid label ("B2") from a demo zona id ("demo-predio-b2"). */

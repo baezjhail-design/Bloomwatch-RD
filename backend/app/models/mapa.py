@@ -24,6 +24,7 @@ class ZonaVerde(BaseModel):
     hectareas: float
     ndvi: float
     ndwi: float
+    ndvi_serie_14d: list[float]
     humedad_suelo_pct: float
     temperatura_c: float
     et0_mm: float

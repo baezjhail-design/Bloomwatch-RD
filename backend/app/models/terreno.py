@@ -37,6 +37,7 @@ class AmbienteTerreno(BaseModel):
     hectareas: float
     ndvi: float
     ndwi: float  # water index; from the same satellite pass as NDVI
+    ndvi_serie_14d: list[float]  # daily NDVI, oldest first, ending at `ndvi`
     humedad_suelo_pct: float
     temperatura_c: float
     et0_mm: float  # reference evapotranspiration, current hour

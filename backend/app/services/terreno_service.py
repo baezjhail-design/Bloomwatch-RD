@@ -144,6 +144,26 @@ def compute_ambiente(poligono: list[list[float]], now: datetime | None = None) -
         # kept below NDVI for a healthy but not waterlogged crop.
         ndwi = _clamp(ndvi - 0.35 + world.noise(token, day_idx, "ndwi", 0.03), -0.2, 0.6)
 
+    # Deterministic 14-day NDVI series ending at `ndvi`, for the panel sparkline.
+    # Real daily values arrive with CopernicusProvider's time series.
+    serie: list[float] = []
+    for back in range(13, -1, -1):
+        di = max(0, day_idx - back)
+        serie.append(
+            round(
+                _clamp(
+                    world.zone_ndvi_baseline(token)
+                    + 0.03 * world.seasonal(di)
+                    + world.noise(token, di, "ndvi", 0.02)
+                    - 0.004 * back,
+                    0.08,
+                    0.9,
+                ),
+                3,
+            )
+        )
+    serie[-1] = round(ndvi, 3)
+
     # Weather comes from the climate provider (Open-Meteo live, or the demo).
     clima = get_climate_data_provider().get_clima(lat, lon)
     humedad = clima.actual.humedad_suelo_pct
@@ -169,6 +189,7 @@ def compute_ambiente(poligono: list[list[float]], now: datetime | None = None) -
         hectareas=area_hectareas(poligono),
         ndvi=round(ndvi, 3),
         ndwi=round(ndwi, 3),
+        ndvi_serie_14d=serie,
         humedad_suelo_pct=round(humedad, 1),
         temperatura_c=round(temperatura, 1),
         et0_mm=round(et0, 2),
