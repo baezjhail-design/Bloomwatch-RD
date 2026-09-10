@@ -19,9 +19,12 @@ from app.ml import forecast
 from app.ml.forecast import Interval
 from app.ml.risk import predict_risk_critico_48h
 from app.models import (
+    FenologiaZona,
     IntervaloPrediccion,
+    PrecisionHistorica,
     PrediccionPredio,
     PrediccionZona,
+    ProyeccionZona,
     Recomendacion,
     RiesgoCritico,
 )
@@ -128,6 +131,63 @@ def predio_prediccion(
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, f"Predio {predio_id!r} no encontrado"
         )
+
+
+@router.get("/api/zonas/{codigo}/proyeccion", response_model=ProyeccionZona)
+def zona_proyeccion(
+    codigo: str,
+    remote: RemoteDataProviderDep,
+    operational: OperationalDataProviderDep,
+    predio_id: str = Query("demo-predio"),
+    horizonte_dias: int = Query(30, ge=1, le=120),
+) -> ProyeccionZona:
+    now = clock.now()
+    try:
+        return prediccion_service.build_proyeccion_zona(
+            codigo, predio_id, remote, operational, now=now, horizonte_dias=horizonte_dias
+        )
+    except scada_service.PredioNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Predio {predio_id!r} no encontrado")
+    except scada_service.ZonaNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Zona {codigo!r} no encontrada")
+
+
+@router.get("/api/zonas/{codigo}/fenologia", response_model=FenologiaZona)
+def zona_fenologia(
+    codigo: str,
+    remote: RemoteDataProviderDep,
+    predio_id: str = Query("demo-predio"),
+) -> FenologiaZona:
+    now = clock.now()
+    try:
+        return prediccion_service.build_fenologia_zona(
+            codigo, predio_id, remote, now=now
+        )
+    except scada_service.PredioNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Predio {predio_id!r} no encontrado")
+    except scada_service.ZonaNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Zona {codigo!r} no encontrada")
+
+
+@router.get(
+    "/api/zonas/{codigo}/precision-historica", response_model=PrecisionHistorica
+)
+def zona_precision_historica(
+    codigo: str,
+    remote: RemoteDataProviderDep,
+    operational: OperationalDataProviderDep,
+    predio_id: str = Query("demo-predio"),
+    dias: int = Query(14, ge=3, le=60),
+) -> PrecisionHistorica:
+    now = clock.now()
+    try:
+        return prediccion_service.build_precision_historica(
+            codigo, predio_id, remote, operational, now=now, dias=dias
+        )
+    except scada_service.PredioNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Predio {predio_id!r} no encontrado")
+    except scada_service.ZonaNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Zona {codigo!r} no encontrada")
 
 
 @router.get("/api/zonas/{codigo}/recomendacion", response_model=Recomendacion)

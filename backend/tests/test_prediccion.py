@@ -77,3 +77,93 @@ def test_predio_prediccion_endpoint_shape(client):
     )
     assert isinstance(body["riego_programado"], list)
     assert client.get("/api/predios/ghost/prediccion").status_code == 404
+
+
+# --- Prediction & Irrigation screen (Fase D) ---------------------------------
+
+
+def test_proyeccion_is_deterministic_and_stays_legible(client):
+    a = client.get("/api/zonas/C2/proyeccion?horizonte_dias=60")
+    b = client.get("/api/zonas/C2/proyeccion?horizonte_dias=60")
+    assert a.status_code == 200
+    assert a.json() == b.json()  # deterministic
+
+    body = a.json()
+    assert body["horizonte_dias"] == 60
+    assert body["metrica"] == "score_salud"
+    assert len(body["sin_intervencion"]) == 60
+    assert len(body["con_recomendacion"]) == 60
+    for p in body["sin_intervencion"]:
+        assert 0.0 <= p["confianza"] <= 1.0
+        assert p["minimo"] <= p["valor"] <= p["maximo"]
+        assert (p["maximo"] - p["minimo"]) / 2.0 <= 38.0 + 1e-6  # capped, still a band
+
+
+def test_proyeccion_band_widens_with_distance(client):
+    # A calm zone (no chronic stress) whose forecast band grows monotonically
+    # across the whole horizon without ever hitting the legibility cap.
+    body = client.get("/api/zonas/B1/proyeccion?horizonte_dias=60").json()
+    anchos = [p["maximo"] - p["minimo"] for p in body["sin_intervencion"]]
+    assert anchos == sorted(anchos)  # non-decreasing: certainty falls with distance
+    assert anchos[-1] > anchos[0]
+    confianzas = [p["confianza"] for p in body["sin_intervencion"]]
+    assert confianzas[-1] <= confianzas[0]  # confidence falls too
+
+
+def test_proyeccion_recommendation_never_projects_worse(client):
+    body = client.get("/api/zonas/C2/proyeccion?horizonte_dias=30").json()
+    con_fin = body["con_recomendacion"][-1]["valor"]
+    sin_fin = body["sin_intervencion"][-1]["valor"]
+    assert con_fin >= sin_fin
+    assert body["diferencia_proyectada"] >= 0.0
+    assert body["diferencia_proyectada"] == pytest.approx(
+        round(con_fin - sin_fin, 1), abs=0.1
+    )
+
+
+def test_fenologia_stages_are_ordered_and_ranged(client):
+    a = client.get("/api/zonas/A1/fenologia")
+    assert a.status_code == 200
+    assert a.json() == client.get("/api/zonas/A1/fenologia").json()  # deterministic
+
+    body = a.json()
+    assert body["base_c"] == 10.0  # tabaco
+    assert body["gdd_acumulado"] >= 0.0
+    dias = [h["dia_estimado"] for h in body["hitos"]]
+    assert dias == sorted(dias)
+    for h in body["hitos"]:
+        assert h["dia_min"] <= h["dia_estimado"] <= h["dia_max"]
+        assert h["nombre"] in {"trasplante", "floracion", "maduracion", "cosecha"}
+
+
+def test_precision_historica_shape_and_metric(client):
+    a = client.get("/api/zonas/C2/precision-historica?dias=14")
+    assert a.status_code == 200
+    assert a.json() == client.get(
+        "/api/zonas/C2/precision-historica?dias=14"
+    ).json()  # deterministic
+
+    body = a.json()
+    assert len(body["puntos"]) == 14 - 3
+    assert 0.0 <= body["error_promedio_pct"] <= 100.0
+    fechas = [p["fecha"] for p in body["puntos"]]
+    assert fechas == sorted(fechas)  # oldest first
+    for p in body["puntos"]:
+        assert p["error_abs"] == pytest.approx(abs(p["predicho"] - p["real"]), abs=0.1)
+        assert p["error_abs"] >= 0.0
+
+
+def test_new_prediction_routes_404_unknown_predio_and_zone(client):
+    for path in (
+        "/api/zonas/C2/proyeccion",
+        "/api/zonas/C2/fenologia",
+        "/api/zonas/C2/precision-historica",
+    ):
+        sep = "&" if "?" in path else "?"
+        assert client.get(f"{path}{sep}predio_id=ghost").status_code == 404
+    for path in (
+        "/api/zonas/ZZ/proyeccion",
+        "/api/zonas/ZZ/fenologia",
+        "/api/zonas/ZZ/precision-historica",
+    ):
+        assert client.get(path).status_code == 404

@@ -137,19 +137,29 @@ def forecast_humedad(
     return out
 
 
-def forecast_score(
-    lecturas: list[LecturaRemota],
+@dataclass
+class _ScoreFit:
+    """The fitted state of the historical score series, shared by forecast_score
+    and app.ml.proyeccion.proyectar_score_diario. `model is None` when there is
+    not enough history to fit a trend (the wide-interval fallback path)."""
+
+    t0: datetime
+    now_days: float
+    current_score: float
+    model: Ridge | None
+    sigma: float
+
+
+def _score_series(
+    readings: list[LecturaRemota],
     eventos: list[EventoOperativo],
     profile: CropProfile,
-    now: datetime | None = None,
-) -> dict[str, Interval]:
-    now = now or datetime.now(timezone.utc)
-    readings = sorted(lecturas, key=lambda r: r.timestamp)
-    if not readings:
-        return {h: Interval(None, None, None, 0.0) for h in _SCORE_HORIZONS}
-
-    # Recompute the score at each historical point to get a series to fit.
+) -> list[tuple[float, float]]:
+    """Recompute the health score at each historical reading to get a series to
+    fit. `readings` must already be sorted ascending by timestamp."""
     series: list[tuple[float, float]] = []
+    if not readings:
+        return series
     t0 = readings[0].timestamp
     for i in range(2, len(readings) + 1):
         subset = readings[:i]
@@ -158,34 +168,66 @@ def forecast_score(
         )
         days = (subset[-1].timestamp - t0).total_seconds() / 86_400.0
         series.append((days, estado.score_salud))
+    return series
 
+
+def fit_score(
+    lecturas: list[LecturaRemota],
+    eventos: list[EventoOperativo],
+    profile: CropProfile,
+    now: datetime,
+) -> _ScoreFit | None:
+    """Fit the score trend once. Returns None only when there are no readings at
+    all (the caller emits empty intervals)."""
+    readings = sorted(lecturas, key=lambda r: r.timestamp)
+    if not readings:
+        return None
+    t0 = readings[0].timestamp
+    series = _score_series(readings, eventos, profile)
     current_score = series[-1][1] if series else 0.0
+    now_days = (now - t0).total_seconds() / 86_400.0
     if len(series) < 3:
-        half = 25.0
-        return {
-            label: Interval(
-                round(current_score, 1),
-                round(max(0.0, current_score - half), 1),
-                round(min(100.0, current_score + half), 1),
-                0.2,
-            )
-            for label in _SCORE_HORIZONS
-        }
-
+        return _ScoreFit(t0, now_days, current_score, None, 0.0)
     xs = np.array([[d, 1.0] for d, _ in series])
     ys = np.array([s for _, s in series])
     model = Ridge(alpha=1.0).fit(xs, ys)
     sigma = float(np.std(ys - model.predict(xs), ddof=1))
-    now_days = (now - t0).total_seconds() / 86_400.0
+    return _ScoreFit(t0, now_days, current_score, model, sigma)
 
-    out: dict[str, Interval] = {}
-    for label, days in _SCORE_HORIZONS.items():
-        valor = float(np.clip(model.predict(np.array([[now_days + days, 1.0]]))[0], 0.0, 100.0))
-        half = 4.0 + 1.96 * max(sigma, 1.0) * float(np.sqrt(days))
-        out[label] = Interval(
-            round(valor, 1),
-            round(max(0.0, valor - half), 1),
-            round(min(100.0, valor + half), 1),
-            round(float(np.clip(1.0 - half / 45.0, 0.05, 0.95)), 2),
+
+def score_interval_at(fit: _ScoreFit, days: float) -> Interval:
+    """The score interval `days` ahead of `now`. Byte-identical to the math that
+    used to live inline in forecast_score."""
+    if fit.model is None:
+        half = 25.0
+        return Interval(
+            round(fit.current_score, 1),
+            round(max(0.0, fit.current_score - half), 1),
+            round(min(100.0, fit.current_score + half), 1),
+            0.2,
         )
-    return out
+    valor = float(
+        np.clip(fit.model.predict(np.array([[fit.now_days + days, 1.0]]))[0], 0.0, 100.0)
+    )
+    half = 4.0 + 1.96 * max(fit.sigma, 1.0) * float(np.sqrt(days))
+    return Interval(
+        round(valor, 1),
+        round(max(0.0, valor - half), 1),
+        round(min(100.0, valor + half), 1),
+        round(float(np.clip(1.0 - half / 45.0, 0.05, 0.95)), 2),
+    )
+
+
+def forecast_score(
+    lecturas: list[LecturaRemota],
+    eventos: list[EventoOperativo],
+    profile: CropProfile,
+    now: datetime | None = None,
+) -> dict[str, Interval]:
+    now = now or datetime.now(timezone.utc)
+    fit = fit_score(lecturas, eventos, profile, now)
+    if fit is None:
+        return {h: Interval(None, None, None, 0.0) for h in _SCORE_HORIZONS}
+    return {
+        label: score_interval_at(fit, days) for label, days in _SCORE_HORIZONS.items()
+    }

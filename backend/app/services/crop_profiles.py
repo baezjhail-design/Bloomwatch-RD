@@ -8,7 +8,50 @@ Outputs: a CropProfile (falls back to a generic default for unknown crops).
 """
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field, model_validator
+
+
+class EtapaFenologica(BaseModel):
+    """One phenological stage and the accumulated GDD needed to reach it."""
+
+    nombre: Literal["trasplante", "floracion", "maduracion", "cosecha"]
+    gdd_objetivo: float = Field(ge=0.0)  # GDD acumulados para alcanzar la etapa
+
+
+class FenologiaCultivo(BaseModel):
+    """Deterministic GDD agronomy block for a crop. This is data, not a model:
+    tunable exactly like the ranges and thresholds in the rest of this file.
+    `etapas` is ordered with a strictly increasing `gdd_objetivo`."""
+
+    base_c: float = Field(gt=0.0)  # temperatura base para el cálculo GDD
+    etapas: list[EtapaFenologica]  # ordenadas, gdd_objetivo creciente
+
+    @model_validator(mode="after")
+    def _etapas_gdd_estrictamente_crecientes(self) -> "FenologiaCultivo":
+        objetivos = [e.gdd_objetivo for e in self.etapas]
+        if any(b <= a for a, b in zip(objetivos, objetivos[1:])):
+            raise ValueError(
+                "fenologia.etapas debe tener gdd_objetivo estrictamente creciente"
+            )
+        return self
+
+
+def _etapas(
+    trasplante: float, floracion: float, maduracion: float, cosecha: float
+) -> list[EtapaFenologica]:
+    return [
+        EtapaFenologica(nombre="trasplante", gdd_objetivo=trasplante),
+        EtapaFenologica(nombre="floracion", gdd_objetivo=floracion),
+        EtapaFenologica(nombre="maduracion", gdd_objetivo=maduracion),
+        EtapaFenologica(nombre="cosecha", gdd_objetivo=cosecha),
+    ]
+
+
+def _default_fenologia() -> FenologiaCultivo:
+    """Generic phenology, shared by `_default` and any profile built without one."""
+    return FenologiaCultivo(base_c=10.0, etapas=_etapas(0.0, 600.0, 1050.0, 1400.0))
 
 
 class ScoreWeights(BaseModel):
@@ -45,6 +88,9 @@ class CropProfile(BaseModel):
     # Days since the last irrigation that drive that sub-score to zero.
     dias_sin_riego_criticos: float = Field(gt=0.0)
     pesos: ScoreWeights
+    # Deterministic GDD agronomy (data block, not part of the scoring engine).
+    # Not editable from the Automation screen -> absent from EDITABLE_FIELDS.
+    fenologia: FenologiaCultivo = Field(default_factory=_default_fenologia)
 
     @model_validator(mode="after")
     def _ranges_are_ordered(self) -> "CropProfile":
@@ -52,6 +98,11 @@ class CropProfile(BaseModel):
             raise ValueError("humedad_optima_min_pct must be < humedad_optima_max_pct")
         if self.ndvi_minimo >= self.ndvi_saludable:
             raise ValueError("ndvi_minimo must be < ndvi_saludable")
+        objetivos = [e.gdd_objetivo for e in self.fenologia.etapas]
+        if any(b <= a for a, b in zip(objetivos, objetivos[1:])):
+            raise ValueError(
+                "fenologia.etapas debe tener gdd_objetivo estrictamente creciente"
+            )
         return self
 
 
@@ -76,6 +127,11 @@ CROP_PROFILES: dict[str, CropProfile] = {
         pesos=ScoreWeights(
             ndvi=0.30, humedad=0.35, estres_termico=0.15, dias_sin_riego=0.20
         ),
+        # Cibao cigar-tobacco extension figures. base 10 °C; flowering ~600 GDD,
+        # ripe leaf ~1050 GDD, harvest ~1400 GDD from transplant. Tunable.
+        fenologia=FenologiaCultivo(
+            base_c=10.0, etapas=_etapas(0.0, 600.0, 1050.0, 1400.0)
+        ),
     ),
     "banano": CropProfile(
         cultivo="banano",
@@ -89,6 +145,10 @@ CROP_PROFILES: dict[str, CropProfile] = {
         dias_sin_riego_criticos=5.0,
         pesos=ScoreWeights(
             ndvi=0.30, humedad=0.35, estres_termico=0.15, dias_sin_riego=0.20
+        ),
+        # Analogous values for a long-cycle crop; base ~14 °C. Tunable.
+        fenologia=FenologiaCultivo(
+            base_c=14.0, etapas=_etapas(0.0, 900.0, 1600.0, 2200.0)
         ),
     ),
     "cafe": CropProfile(
@@ -104,6 +164,10 @@ CROP_PROFILES: dict[str, CropProfile] = {
         pesos=ScoreWeights(
             ndvi=0.35, humedad=0.30, estres_termico=0.20, dias_sin_riego=0.15
         ),
+        # Analogous perennial values; base ~10 °C. Tunable.
+        fenologia=FenologiaCultivo(
+            base_c=10.0, etapas=_etapas(0.0, 800.0, 1500.0, 2000.0)
+        ),
     ),
     "aguacate": CropProfile(
         cultivo="aguacate",
@@ -118,6 +182,10 @@ CROP_PROFILES: dict[str, CropProfile] = {
         pesos=ScoreWeights(
             ndvi=0.30, humedad=0.30, estres_termico=0.20, dias_sin_riego=0.20
         ),
+        # Long-cycle tree crop; base ~13 °C. Tunable.
+        fenologia=FenologiaCultivo(
+            base_c=13.0, etapas=_etapas(0.0, 950.0, 1700.0, 2400.0)
+        ),
     ),
     "arroz": CropProfile(
         cultivo="arroz",
@@ -131,6 +199,10 @@ CROP_PROFILES: dict[str, CropProfile] = {
         dias_sin_riego_criticos=3.0,
         pesos=ScoreWeights(
             ndvi=0.25, humedad=0.40, estres_termico=0.15, dias_sin_riego=0.20
+        ),
+        # Short-cycle paddy; base ~10 °C, quick to flowering. Tunable.
+        fenologia=FenologiaCultivo(
+            base_c=10.0, etapas=_etapas(0.0, 500.0, 900.0, 1200.0)
         ),
     ),
     _DEFAULT_KEY: CropProfile(
