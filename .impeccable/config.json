@@ -65,6 +65,24 @@
         ],
         "createdAt": "2026-09-06T20:40:43.831Z",
         "reason": "Same: transient mockup, semantic heading hierarchy is a production concern handled in the spec."
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/superpowers/mockups/2026-09-09-satellite-view.html"
+        ],
+        "createdAt": "2026-09-10T01:40:54.299Z",
+        "reason": "mockup mirrors the shipped Bloom Watch 'glass over blueprint' system (frontend/src/index.css): 10-11.5px Fira Code instrument labels are the existing, settled type scale, not a new choice"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/superpowers/mockups/2026-09-09-satellite-view.html"
+        ],
+        "createdAt": "2026-09-10T01:40:54.527Z",
+        "reason": "mockup reproduces the shipped design system's --ink-3/--ink-4 greys on glass verbatim for a structure review; not introducing new contrast values"
       }
     ]
   }

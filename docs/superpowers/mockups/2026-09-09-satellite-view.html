@@ -1,0 +1,401 @@
+<title>Barra de Herramientas Satelital</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;700&display=swap">
+<style>
+  /* ------------------------------------------------------------------ *
+   * Mockup de la vista satelital de Bloom Watch RD (Fase C).           *
+   * Preliminar para revisión: layout del rail de herramientas, panel   *
+   * lateral extendido y franja de origen. Sigue el sistema existente:  *
+   * "glass sobre blueprint" (ver frontend/src/index.css).              *
+   * ------------------------------------------------------------------ */
+  :root {
+    --font-sans: 'Fira Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'Fira Code', 'SFMono-Regular', ui-monospace, Consolas, monospace;
+    --app-bg: #d3dde6;
+    --panel: rgba(249, 252, 255, 0.46);
+    --panel-2: rgba(238, 242, 245, 0.7);
+    --panel-blur: 24px;
+    --panel-highlight: rgba(255, 255, 255, 1);
+    --hair: #cdd6de;
+    --hair-2: #bcc7d0;
+    --tick: rgba(47, 93, 134, 0.6);
+    --ink: #1b2733;
+    --ink-2: #46545f;
+    --ink-3: #5c6b76;
+    --ink-4: #8a97a1;
+    --accent: #2f5d86;
+    --accent-strong: #24486a;
+    --accent-soft: #dfeaf3;
+    --ok: #1c7a43; --ok-tint: #e3f1e8; --ok-line: #b6ddc6;
+    --warn: #a35c07; --warn-tint: #f8ebd6; --warn-line: #e7c99e;
+    --crit: #b02a1f; --crit-tint: #f8e1de; --crit-line: #ecb3ac;
+    --radius: 10px; --radius-sm: 7px; --radius-xs: 4px;
+    --shadow-panel: 0 1px 1px rgba(23,42,66,.04), 0 10px 30px -8px rgba(23,42,66,.16);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+    background-color: var(--app-bg);
+    background-image:
+      radial-gradient(1100px 640px at 8% -10%, rgba(255,255,255,.7), transparent 62%),
+      radial-gradient(1000px 700px at 100% 4%, rgba(120,165,205,.28), transparent 60%),
+      linear-gradient(rgba(37,78,116,.28) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,78,116,.28) 1px, transparent 1px),
+      linear-gradient(rgba(47,93,134,.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(47,93,134,.12) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 130px 130px, 130px 130px, 26px 26px, 26px 26px;
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  .glass {
+    background:
+      linear-gradient(157deg, rgba(255,255,255,.65) 0%, rgba(255,255,255,0) 46%),
+      var(--panel);
+    -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(165%) brightness(1.04);
+    backdrop-filter: blur(var(--panel-blur)) saturate(165%) brightness(1.04);
+    border: 1px solid rgba(255,255,255,.55);
+    border-top-color: var(--panel-highlight);
+    box-shadow: var(--shadow-panel), inset 0 1px 0 var(--panel-highlight);
+  }
+
+  /* corner registration marks */
+  .reg { position: relative; }
+  .reg::before, .reg::after {
+    content: ''; position: absolute; width: 9px; height: 9px;
+    border: 1.5px solid var(--tick); pointer-events: none;
+  }
+  .reg::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .reg::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+  /* -------- page frame -------- */
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 22px 24px 40px; }
+  .crumb {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-3); margin: 0 0 4px;
+  }
+  h1 { font-size: 19px; font-weight: 700; margin: 0 0 2px; letter-spacing: .01em; }
+  .sub { color: var(--ink-3); font-size: 12.5px; margin: 0 0 16px; }
+  .note {
+    font-size: 11.5px; color: var(--warn); background: var(--warn-tint);
+    border: 1px solid var(--warn-line); border-radius: var(--radius-sm);
+    padding: 7px 11px; margin: 0 0 18px; display: flex; gap: 7px; align-items: baseline;
+  }
+  .note b { font-family: var(--font-mono); }
+
+  /* -------- the working area: rail | map | panel -------- */
+  .stage {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) 348px;
+    gap: 12px;
+    align-items: start;
+  }
+
+  /* tool rail */
+  .rail {
+    border-radius: var(--radius);
+    padding: 6px 4px;
+    display: flex; flex-direction: column; gap: 3px; align-items: center;
+  }
+  .rail .divider { width: 22px; height: 1px; background: var(--hair-2); margin: 3px 0; }
+  .tool {
+    width: 34px; height: 34px; border-radius: var(--radius-xs);
+    display: grid; place-items: center;
+    color: var(--ink-2); background: transparent; border: 1px solid transparent;
+    cursor: pointer; position: relative;
+  }
+  .tool svg { width: 17px; height: 17px; }
+  .tool:hover { background: var(--panel-2); color: var(--ink); }
+  .tool[aria-pressed="true"] {
+    background: var(--accent-soft); color: var(--accent);
+    border-color: rgba(47,93,134,.4);
+  }
+  .tool[aria-pressed="true"]::after {
+    content: ''; position: absolute; left: -4px; top: 50%; transform: translateY(-50%);
+    width: 2px; height: 16px; background: var(--accent); border-radius: 1px;
+  }
+  .tip {
+    position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%);
+    white-space: nowrap; font-size: 11px; font-weight: 500;
+    background: var(--ink); color: #fff; padding: 3px 7px; border-radius: var(--radius-xs);
+    opacity: 0; pointer-events: none; transition: opacity .12s;
+  }
+  .tool:hover .tip { opacity: 1; }
+
+  /* map pane */
+  .mappane { border-radius: var(--radius); overflow: hidden; position: relative; }
+  .map {
+    position: relative; height: 560px;
+    background:
+      radial-gradient(120px 90px at 30% 40%, #6b7f52, transparent 70%),
+      radial-gradient(160px 120px at 68% 62%, #59713f, transparent 70%),
+      radial-gradient(90px 80px at 52% 22%, #7d8a63, transparent 72%),
+      linear-gradient(115deg, #4c5b3c 0%, #57663f 38%, #45543a 63%, #3f4d38 100%);
+  }
+  .map::before { /* faint field parcels */
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(20,28,16,.28) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(20,28,16,.28) 1px, transparent 1px);
+    background-size: 74px 60px;
+    transform: rotate(-4deg) scale(1.3);
+    opacity: .5;
+  }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* drawn + registered zone labels on the map */
+  .zlabel {
+    position: absolute; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+    color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55); pointer-events: none;
+  }
+
+  /* coordinate search popover on the map */
+  .coordbox {
+    position: absolute; top: 12px; left: 12px; z-index: 5;
+    border-radius: var(--radius-sm); padding: 8px; display: flex; gap: 6px; align-items: center;
+  }
+  .coordbox input {
+    font-family: var(--font-mono); font-size: 11.5px; width: 158px;
+    border: 1px solid var(--hair-2); border-radius: var(--radius-xs);
+    padding: 5px 7px; background: rgba(255,255,255,.9); color: var(--ink);
+  }
+  .coordbox button {
+    font-size: 11px; font-weight: 600; color: #fff; background: var(--accent);
+    border: 0; border-radius: var(--radius-xs); padding: 5px 10px; cursor: pointer;
+  }
+
+  /* fixed source bar along the bottom of the map */
+  .sourcebar {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 7px 12px;
+    font-size: 11px; color: var(--ink-2);
+    background: linear-gradient(180deg, rgba(249,252,255,.2), rgba(249,252,255,.72) 40%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255,255,255,.5);
+  }
+  .sourcebar .seg { display: inline-flex; align-items: center; gap: 5px; }
+  .sourcebar .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  /* insight panel */
+  .panel { border-radius: var(--radius); padding: 14px; }
+  .panel .phead { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .panel .idx { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-4); }
+  .panel h2 { font-size: 15px; font-weight: 700; margin: 1px 0 0; }
+  .tierra {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    padding: 2px 7px; border-radius: 999px;
+    border: 1px solid var(--ok-line); background: var(--ok-tint); color: var(--ok);
+  }
+  .originrow { margin: 10px 0 12px; display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .chip {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .04em;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 6px; border-radius: var(--radius-xs); border: 1px solid;
+  }
+  .chip .g { font-weight: 700; }
+  .chip .age { font-weight: 400; opacity: .8; text-transform: none; letter-spacing: 0; }
+  .chip.sat { border-color: rgba(47,93,134,.4); background: var(--accent-soft); color: var(--accent); }
+  .chip.clima { border-color: rgba(47,93,134,.4); background: var(--accent-soft); color: var(--accent); }
+  .chip.syn { border-style: dashed; border-color: var(--warn-line); background: var(--warn-tint); color: var(--warn); }
+
+  dl.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 14px; margin: 0; }
+  .metric dt {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .metric dd { font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin: 2px 0 0; }
+  .metric .mini {
+    display: inline-block; width: 8px; height: 8px; border-radius: 2px; flex: none;
+  }
+  .mini.sat { background: var(--accent); }
+  .mini.clima { background: #6f97bd; }
+  .mini.syn { background: var(--warn); }
+
+  .basis { font-size: 11px; color: var(--ink-3); margin: 12px 0 0; }
+  .coords { font-family: var(--font-mono); font-size: 11px; color: var(--ink-4); margin: 6px 0 0; }
+  .cta {
+    margin-top: 13px; width: 100%; padding: 9px; border: 0; cursor: pointer;
+    font-size: 12.5px; font-weight: 600; color: #fff; background: var(--accent);
+    border-radius: var(--radius-sm);
+  }
+
+  /* the two source-bar states, shown stacked for review */
+  .states { margin-top: 22px; display: grid; gap: 10px; }
+  .states h3 {
+    font-size: 12px; font-weight: 700; margin: 0 0 6px; color: var(--ink-2);
+    text-transform: uppercase; letter-spacing: .06em; font-family: var(--font-mono);
+  }
+  .statebar {
+    position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 8px 12px; border-radius: var(--radius-sm);
+    font-size: 11px; color: var(--ink-2);
+    border: 1px solid var(--hair); background: rgba(255,255,255,.5);
+  }
+
+  .legend { margin-top: 24px; font-size: 11.5px; color: var(--ink-3); }
+  .legend b { color: var(--ink-2); }
+  @media (max-width: 1080px) {
+    .stage { grid-template-columns: 46px 1fr; }
+    .panel { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <p class="crumb">Monitoreo · Vista satelital</p>
+  <h1>Barra de herramientas de la vista satelital</h1>
+  <p class="sub">Preliminar de la Fase C para revisión — estructura del rail, panel lateral extendido y franja de origen. Diseño según el sistema existente "glass sobre blueprint".</p>
+
+  <p class="note"><b>◇</b> <span>Los datos mostrados son de demostración (finca sintética). Con Copernicus conectado, el NDVI y su antigüedad serían reales; el clima (Open-Meteo) ya sería en vivo.</span></p>
+
+  <div class="stage">
+
+    <!-- ---------- tool rail ---------- -->
+    <div class="rail glass reg" role="toolbar" aria-label="Herramientas del mapa">
+      <button class="tool" aria-pressed="true" aria-label="Lápiz / polígono">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+        <span class="tip">Lápiz / polígono</span>
+      </button>
+      <button class="tool" aria-pressed="false" aria-label="Rectángulo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/></svg>
+        <span class="tip">Rectángulo</span>
+      </button>
+      <button class="tool" aria-pressed="false" aria-label="Buscar coordenadas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        <span class="tip">Buscar coordenadas</span>
+      </button>
+      <span class="divider"></span>
+      <button class="tool" aria-pressed="false" aria-label="Regla — distancia y área">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15L15 3l6 6L9 21z"/><path d="M7 11l2 2M11 7l2 2M15 3l2 2"/></svg>
+        <span class="tip">Regla — distancia y área</span>
+      </button>
+      <button class="tool" aria-pressed="false" aria-label="Comparador temporal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span class="tip">Comparador temporal (2 fechas)</span>
+      </button>
+      <button class="tool" aria-pressed="false" aria-label="Capas / índices">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+        <span class="tip">Capas — NDVI · NDWI · color real · térmico</span>
+      </button>
+      <button class="tool" aria-pressed="false" aria-label="Pin de inspección">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span class="tip">Pin de inspección + nota</span>
+      </button>
+      <button class="tool" aria-pressed="false" aria-label="Exportar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span class="tip">Exportar — GeoJSON + PNG</span>
+      </button>
+      <button class="tool" aria-pressed="false" aria-label="Zonas SCADA registradas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="tip">Zonas SCADA registradas</span>
+      </button>
+    </div>
+
+    <!-- ---------- map ---------- -->
+    <div class="mappane glass reg">
+      <div class="map">
+        <div class="coordbox glass">
+          <input class="mono" value="19.4512, -70.7834" aria-label="Latitud, longitud">
+          <button type="button">Ir</button>
+        </div>
+
+        <svg viewBox="0 0 800 560" preserveAspectRatio="none" aria-hidden="true">
+          <!-- registered SCADA zones (state-coloured outlines) -->
+          <polygon points="150,120 300,100 320,220 168,250" fill="rgba(28,122,67,.16)" stroke="#1c7a43" stroke-width="2"/>
+          <polygon points="360,300 470,285 500,400 388,430" fill="rgba(163,92,7,.16)" stroke="#a35c07" stroke-width="2"/>
+          <polygon points="520,150 620,140 640,235 545,255" fill="rgba(176,42,31,.16)" stroke="#b02a1f" stroke-width="2"/>
+          <!-- freshly drawn polygon (accent, dashed while editing, vertices shown) -->
+          <polygon points="250,360 430,340 460,500 300,520" fill="rgba(47,93,134,.18)" stroke="#2f5d86" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <circle cx="250" cy="360" r="4" fill="#fff" stroke="#2f5d86" stroke-width="2"/>
+          <circle cx="430" cy="340" r="4" fill="#fff" stroke="#2f5d86" stroke-width="2"/>
+          <circle cx="460" cy="500" r="4" fill="#fff" stroke="#2f5d86" stroke-width="2"/>
+          <circle cx="300" cy="520" r="4" fill="#fff" stroke="#2f5d86" stroke-width="2"/>
+        </svg>
+
+        <span class="zlabel" style="left:210px; top:158px;">B2 · ÓPTIMO</span>
+        <span class="zlabel" style="left:410px; top:342px;">D3 · ATENCIÓN</span>
+        <span class="zlabel" style="left:560px; top:180px;">E1 · CRÍTICO</span>
+        <span class="zlabel" style="left:330px; top:420px; color:#dbe6f2;">ZONA DIBUJADA · 6.4 ha</span>
+
+        <div class="sourcebar mono">
+          <span class="seg"><span class="dot" style="background:#2f5d86;"></span>Fuente: Sentinel-2 (Copernicus) · capturado hace 3 d</span>
+          <span style="color:var(--ink-4);">—</span>
+          <span class="seg"><span class="dot" style="background:#6f97bd;"></span>clima: Open-Meteo, hace 41 min</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- insight panel ---------- -->
+    <div class="panel glass reg">
+      <div class="phead">
+        <div>
+          <span class="idx">02</span>
+          <h2>Zona dibujada</h2>
+        </div>
+        <span class="tierra">Tierra Buena</span>
+      </div>
+
+      <div class="originrow">
+        <span class="chip syn"><span class="g">◇</span> Sintético</span>
+        <span style="font-size:10.5px; color:var(--ink-4); align-self:center;">— sin proveedor satelital conectado</span>
+      </div>
+
+      <dl class="metrics">
+        <div class="metric"><dt><span class="mini syn"></span>NDVI</dt><dd>0.62</dd></div>
+        <div class="metric"><dt><span class="mini syn"></span>NDWI (agua)</dt><dd>0.21</dd></div>
+        <div class="metric"><dt><span class="mini clima"></span>Humedad de suelo</dt><dd>38 %</dd></div>
+        <div class="metric"><dt><span class="mini clima"></span>Temperatura</dt><dd>29 °C</dd></div>
+        <div class="metric"><dt><span class="mini clima"></span>ET₀ (referencia)</dt><dd>4.8 mm</dd></div>
+        <div class="metric"><dt><span class="mini clima"></span>Lluvia próx. 24 h</dt><dd>2.1 mm</dd></div>
+        <div class="metric"><dt>Superficie</dt><dd>6.42 ha</dd></div>
+        <div class="metric"><dt>Índice de tierra</dt><dd>71</dd></div>
+        <div class="metric"><dt>Fase lunar</dt><dd style="font-size:12.5px;">Gibosa creciente · 68 %</dd></div>
+        <div class="metric"><dt>Pendiente</dt><dd>3.1°</dd></div>
+      </dl>
+
+      <p class="basis">Estimación a partir del NDVI del lugar y variabilidad edáfica. La fase lunar es dato informativo, no alimenta el modelo de riesgo.</p>
+      <p class="coords">19.4512, -70.7834</p>
+
+      <button class="cta" type="button">Agregar al SCADA y enfocar monitoreo</button>
+    </div>
+  </div>
+
+  <!-- ---------- source-bar states for review ---------- -->
+  <div class="states">
+    <div>
+      <h3>Franja de origen — con proveedor satelital</h3>
+      <div class="statebar mono">
+        <span class="chip sat"><span class="g">◈</span> Satélite <span class="age">· hace 3 d</span></span>
+        <span>Sentinel-2 (Copernicus), pasada del 06 sep · nubosidad 12 %</span>
+        <span style="color:var(--ink-4);">—</span>
+        <span class="chip clima"><span class="g">◐</span> Clima <span class="age">· hace 41 min</span></span>
+        <span>Open-Meteo</span>
+      </div>
+    </div>
+    <div>
+      <h3>Franja de origen — sin proveedor (estado actual)</h3>
+      <div class="statebar mono">
+        <span class="chip syn"><span class="g">◇</span> Sintético</span>
+        <span>Estimación determinista — sin proveedor satelital conectado</span>
+        <span style="color:var(--ink-4);">—</span>
+        <span class="chip clima"><span class="g">◐</span> Clima <span class="age">· hace 41 min</span></span>
+        <span>Open-Meteo (en vivo)</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="legend">
+    <b>Las 9 herramientas del rail:</b> lápiz/polígono · rectángulo · buscar coordenadas · regla (distancia + área) · comparador temporal (swipe entre 2 pasadas Sentinel-2) · capas (NDVI / NDWI / color real VIIRS / térmico) · pin de inspección con nota · exportar (GeoJSON de la selección + PNG del recorte) · mostrar/ocultar zonas SCADA registradas.
+    Solo una herramienta de dibujo activa a la vez. Cada valor del panel lleva su marca de origen (■ satélite · ■ clima · ■ sintético).
+  </p>
+</div>
