@@ -15,6 +15,7 @@ from app.models.historial import (
     SeriePunto,
 )
 from app.models.operativo import EventoOperativo
+from app.models.origen import MetaOrigen
 from app.models.prediccion import (
     IntervaloPrediccion,
     PrediccionPredio,
@@ -46,6 +47,7 @@ __all__ = [
     "Predio",
     "LecturaRemota",
     "EventoOperativo",
+    "MetaOrigen",
     "EstadoZona",
     "Alerta",
     "Recomendacion",
