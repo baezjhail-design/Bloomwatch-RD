@@ -62,8 +62,14 @@ def is_empty() -> bool:
 
 
 def seed(*, verbose: bool = True) -> dict:
-    """Load (or reload) the demo dataset. Idempotent: safe to call repeatedly."""
+    """Load (or reload) the demo dataset. Idempotent: safe to call repeatedly.
+    No-op outside DEMO_MODE unless SEED_DEMO_TO_SUPABASE is explicitly set, so a
+    stray launcher run can never seed a production database."""
     settings = get_settings()
+    if not (settings.DEMO_MODE or settings.SEED_DEMO_TO_SUPABASE):
+        if verbose:
+            print("  ..  datos       seed omitido: DEMO_MODE=false", flush=True)
+        return {"skipped": True}
     predio = build_demo_predio()
     desde, hasta = _window()
 

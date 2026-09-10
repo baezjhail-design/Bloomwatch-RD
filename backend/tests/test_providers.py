@@ -35,10 +35,13 @@ def _clear_all_caches():
         get_remote_data_provider,
     )
 
+    from app.providers.factory import get_climate_data_provider
+
     get_settings.cache_clear()
     get_supabase.cache_clear()
     get_remote_data_provider.cache_clear()
     get_operational_data_provider.cache_clear()
+    get_climate_data_provider.cache_clear()
 
 
 @pytest.fixture(autouse=True)
@@ -164,15 +167,41 @@ def test_switching_demo_mode_swaps_providers_without_touching_services(monkeypat
         get_remote_data_provider,
     )
 
+    # DEMO_MODE=false with no Copernicus credentials: the remote provider falls
+    # back to the demo one (NDVI is then shown as synthetic, labelled in the UI).
     monkeypatch.setenv("DEMO_MODE", "false")
+    monkeypatch.delenv("COPERNICUS_CLIENT_ID", raising=False)
+    monkeypatch.delenv("COPERNICUS_CLIENT_SECRET", raising=False)
     _clear_all_caches()
-    assert type(get_remote_data_provider()).__name__ == "SentinelHubProvider"
+    assert type(get_remote_data_provider()).__name__ == "DemoRemoteProvider"
     assert type(get_operational_data_provider()).__name__ == "HttpOperationalProvider"
 
     monkeypatch.setenv("DEMO_MODE", "true")
     _clear_all_caches()
     assert type(get_remote_data_provider()).__name__ == "DemoRemoteProvider"
     assert type(get_operational_data_provider()).__name__ == "MockOperationalProvider"
+
+
+def test_remote_provider_is_copernicus_when_credentialed(monkeypatch):
+    from app.providers.factory import get_remote_data_provider
+
+    monkeypatch.setenv("DEMO_MODE", "false")
+    monkeypatch.setenv("COPERNICUS_CLIENT_ID", "id")
+    monkeypatch.setenv("COPERNICUS_CLIENT_SECRET", "secret")
+    _clear_all_caches()
+    assert type(get_remote_data_provider()).__name__ == "CopernicusProvider"
+
+
+def test_climate_provider_follows_open_meteo_flag(monkeypatch):
+    from app.providers.factory import get_climate_data_provider
+
+    monkeypatch.setenv("OPEN_METEO_ENABLED", "true")
+    _clear_all_caches()
+    assert type(get_climate_data_provider()).__name__ == "OpenMeteoProvider"
+
+    monkeypatch.setenv("OPEN_METEO_ENABLED", "false")
+    _clear_all_caches()
+    assert type(get_climate_data_provider()).__name__ == "DemoClimateProvider"
 
 
 def test_providers_endpoint_reports_the_active_wiring():
