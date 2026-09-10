@@ -1,15 +1,18 @@
 """
 Purpose: The single command that runs the whole Bloom Watch RD product for a
-         live demo. `python main.py` and nothing else: it makes sure the React
-         build exists, serves it plus the API from one FastAPI process on one
-         port, seeds the deterministic demo dataset when the store is empty, runs
-         the ESP32 field simulator in a background thread, starts uvicorn, and
-         opens the app in the default browser. Ctrl+C stops everything cleanly.
+         live demo. `python main.py` and nothing else: it rebuilds the React
+         bundle when frontend/src changed since the last build, serves it plus
+         the API from one FastAPI process on one port, seeds the deterministic
+         demo dataset when the store is empty, runs the ESP32 field simulator
+         in a background thread, starts uvicorn in a background thread, and
+         opens the app in a native application window (pywebview). Closing the
+         window or Ctrl+C stops everything cleanly.
 Inputs:  environment (via backend app.core.config):
            HOST (default 127.0.0.1), PORT (default 8000),
-           DEMO_MODE, DEMO_FREEZE_CLOCK, RUN_SIMULATOR.
-         Plus, read here directly:
-           OPEN_BROWSER (default "true") -- set "false" for headless / Docker.
+           DEMO_MODE, DEMO_FREEZE_CLOCK, RUN_SIMULATOR, APP_WINDOW,
+           OPEN_BROWSER (default true) -- used only when APP_WINDOW is false,
+           FORCE_REBUILD (default false) -- always rebuild the frontend.
+         Nothing is read from the raw environment here directly.
 Outputs: a running server at http://<host>:<port> (frontend at /, API at /api).
          Exit code 0 on clean shutdown, 1 with an actionable message on failure.
 
@@ -24,7 +27,6 @@ import socket
 import subprocess
 import sys
 import threading
-import time
 import webbrowser
 from pathlib import Path
 
@@ -100,17 +102,31 @@ def use_backend_venv() -> None:
 # --- step a: frontend build ------------------------------------------------
 
 def ensure_frontend_build() -> None:
-    """Use frontend/dist if it is already there; otherwise build it with npm."""
-    if INDEX_HTML.is_file():
-        _say(f"  ok  frontend    build presente ({DIST_DIR.relative_to(ROOT)})")
+    """Rebuild frontend/dist when it is missing or older than frontend/src;
+    otherwise serve what is there. FORCE_REBUILD=true always rebuilds. When a
+    rebuild is wanted but npm is absent, serve the committed dist if it exists
+    (a clean machine with no Node still runs the demo) and only fail when there
+    is genuinely nothing to serve."""
+    from app.core.config import settings
+    from app.core.frontend_build import dist_is_stale, write_build_stamp
+
+    forced = settings.FORCE_REBUILD
+    if INDEX_HTML.is_file() and not forced and not dist_is_stale(FRONTEND_DIR):
+        _say(f"  ok  frontend    build al dia ({DIST_DIR.relative_to(ROOT)})")
         return
 
     npm = shutil.which("npm")
     if npm is None:
+        if INDEX_HTML.is_file():
+            _say(
+                "  ..  frontend    no se encontro 'npm'; sirvo el dist existente "
+                "(puede estar desactualizado)"
+            )
+            return
         _die(
-            "No hay build del frontend en frontend/dist y no se encontro 'npm'.",
+            "El build del frontend falta o quedo desactualizado y no se encontro 'npm'.",
             "Instala Node.js 20+ (incluye npm) y volve a correr 'python main.py', o",
-            "copia un frontend/dist ya compilado en otra maquina a esta ruta.",
+            "copia un frontend/dist ya compilado (con su .build-stamp) desde otra maquina.",
         )
 
     if not (FRONTEND_DIR / "node_modules").is_dir():
@@ -129,6 +145,7 @@ def ensure_frontend_build() -> None:
         )
     if not INDEX_HTML.is_file():
         _die("npm run build termino pero no genero frontend/dist/index.html.")
+    write_build_stamp(FRONTEND_DIR)
     _say("  ok  frontend    build generado")
 
 
@@ -198,31 +215,32 @@ def start_simulator(port: int):
 
 # --- step f: open the app window --------------------------------------
 
-def open_browser_when_ready(url: str, host: str, port: int, enabled: bool) -> None:
-    """Wait (in a daemon thread) until uvicorn is accepting connections, then
-    open the app in the default browser. No-op when `enabled` is False."""
-    if not enabled:
-        return
-    probe_host = "127.0.0.1" if host == "0.0.0.0" else host
+def _to_browser(url: str) -> None:
+    """Open `url` in the system browser. A host with no browser must not crash
+    the demo, so a failure just prints the URL to open by hand."""
+    try:
+        webbrowser.open(url)
+        _say(f"  ok  navegador   abriendo {url}")
+    except Exception:  # noqa: BLE001 - a missing browser must not crash the demo
+        _say(f"  ..  navegador   abrilo a mano: {url}")
 
-    def _wait_and_open() -> None:
-        deadline = time.monotonic() + 20.0
-        while time.monotonic() < deadline:
-            try:
-                with socket.create_connection((probe_host, port), timeout=0.5):
-                    break
-            except OSError:
-                time.sleep(0.25)
-        else:
-            return
-        time.sleep(0.4)  # let the first request render
-        try:
-            webbrowser.open(url)
-            _say(f"  ok  navegador   abriendo {url}")
-        except Exception:  # noqa: BLE001 - a missing browser must not crash the demo
-            _say(f"  ..  navegador   abrilo a mano: {url}")
 
-    threading.Thread(target=_wait_and_open, name="open-browser", daemon=True).start()
+def _run_desktop_window(url: str) -> str:
+    """Open the product in a native window; fall back to the browser if the
+    platform webview is unavailable. Blocks until the window is closed.
+    Returns the outcome from open_native_window: "window" (a window was shown
+    and closed) or "fallback" (no window; the browser was opened instead, so
+    the caller must keep the server running for that tab)."""
+    from app.core.launcher import open_native_window
+
+    def _on_fallback(u: str) -> None:
+        _say(f"  ..  ventana     webview no disponible; abro el navegador: {u}")
+        _to_browser(u)
+
+    outcome = open_native_window(url, on_fallback=_on_fallback)
+    if outcome == "window":
+        _say("  ok  ventana     Bloom Watch RD (cerrala para apagar todo)")
+    return outcome
 
 
 # --- orchestration -------------------------------------------------------
@@ -236,7 +254,8 @@ def main() -> int:
     ensure_frontend_build()
 
     try:
-        import uvicorn
+        # imported only to fail fast with an actionable message if the backend deps are missing
+        import uvicorn  # noqa: F401
 
         from app.core.config import settings
         from app.main import app
@@ -256,27 +275,73 @@ def main() -> int:
     maybe_seed()
     sim = start_simulator(port)
 
-    url_host = "localhost" if host in ("127.0.0.1", "0.0.0.0") else host
-    app_url = f"http://{url_host}:{port}"
-    hint = "  (se abre sola en el navegador)" if settings.OPEN_BROWSER else ""
-    _say("  " + "-" * 46)
-    _say(f"  ->  App:   {app_url}{hint}")
-    _say(f"      API:   {app_url}/api/health   ·   docs: {app_url}/docs")
-    _say("      Ctrl+C para detener todo.")
-    _say("  " + "=" * 46)
-    _say()
-
-    open_browser_when_ready(app_url, host, port, settings.OPEN_BROWSER)
-
+    # Everything below runs inside the try so the finally cleans up on a
+    # KeyboardInterrupt during the ~20 s wait_until_serving probe, and on the
+    # _die() paths (their SystemExit still runs finally).
+    server = None
+    server_thread = None
     exit_code = 0
     try:
-        uvicorn.run(app, host=host, port=port, log_level="info")
+        url_host = "localhost" if host in ("127.0.0.1", "0.0.0.0") else host
+        app_url = f"http://{url_host}:{port}"
+
+        from app.core.launcher import (
+            build_server,
+            resolve_ui_mode,
+            wait_until_serving,
+        )
+
+        ui_mode = resolve_ui_mode(
+            app_window=settings.APP_WINDOW, open_browser=settings.OPEN_BROWSER
+        )
+        hint = {
+            "window": "  (se abre en una ventana de aplicacion)",
+            "browser": "  (se abre sola en el navegador)",
+            "headless": "  (headless: abrilo a mano)",
+        }[ui_mode]
+        _say("  " + "-" * 46)
+        _say(f"  ->  App:   {app_url}{hint}")
+        _say(f"      API:   {app_url}/api/health   .   docs: {app_url}/docs")
+        # TODO: reliable in-window Ctrl+C needs a pywebview-side signal handler;
+        # untested on the target box, so we only adjust the wording here.
+        if ui_mode == "window":
+            _say("      Cerra la ventana (o Ctrl+C) para detener todo.")
+        else:
+            _say("      Ctrl+C para detener todo.")
+        _say("  " + "=" * 46)
+        _say()
+
+        server = build_server(app, host, port)
+        server_thread = threading.Thread(
+            target=server.run, name="uvicorn", daemon=True
+        )
+        server_thread.start()
+
+        if not wait_until_serving(host, port, timeout=20.0):
+            if not server_thread.is_alive():
+                # uvicorn calls sys.exit() on a bind/startup failure; the
+                # SystemExit is swallowed in the thread, so it just dies.
+                _die(
+                    "El servidor termino antes de aceptar conexiones.",
+                    "Revisa el log de uvicorn arriba.",
+                )
+            _die("El servidor no acepto conexiones en 20 s.")
+
+        if ui_mode == "window":
+            if _run_desktop_window(app_url) == "fallback":
+                server_thread.join()  # window never opened; keep serving the browser tab
+        elif ui_mode == "browser":
+            _to_browser(app_url)
+            server_thread.join()
+        else:
+            server_thread.join()
     except KeyboardInterrupt:
         pass
-    except OSError as exc:
-        _say(f"  x  El servidor no pudo arrancar: {exc}")
-        exit_code = 1
     finally:
+        if server is not None:
+            server.should_exit = True
+        if server_thread is not None:
+            server_thread.join(timeout=5.0)
         if sim is not None:
             thread, stop_event = sim
             stop_event.set()

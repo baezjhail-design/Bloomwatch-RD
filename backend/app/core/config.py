@@ -68,6 +68,18 @@ class Settings(BaseSettings):
     PORT: int = 8000
     OPEN_BROWSER: bool = True
 
+    # APP_WINDOW=True makes `python main.py` open the product in a native
+    # application window (pywebview / the OS WebView) instead of the browser.
+    # When False, OPEN_BROWSER decides between a browser tab and headless.
+    # Not used by `uvicorn app.main:app`.
+    APP_WINDOW: bool = True
+
+    # FORCE_REBUILD=True makes `python main.py` run `npm run build` on every
+    # launch, even when frontend/dist looks up to date. Normally the launcher
+    # rebuilds only when a watched frontend source or build-config file changed
+    # since the last build. Not used by `uvicorn app.main:app`.
+    FORCE_REBUILD: bool = False
+
     # Comma-separated keys accepted on the X-Device-Key header for telemetry.
     # The default is a throwaway demo key; set real per-fleet keys in production.
     DEVICE_KEYS: str = "demo-device-key-001"

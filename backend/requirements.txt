@@ -4,6 +4,8 @@
 # Web framework and server
 fastapi
 uvicorn[standard]
+# Native application window for `python main.py` (falls back to the browser)
+pywebview
 
 # Configuration and domain models
 pydantic
