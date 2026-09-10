@@ -137,6 +137,15 @@
         ],
         "createdAt": "2026-09-10T12:29:04.511Z",
         "reason": "reproduces the shipped --ink-3/--ink-4 greys on glass verbatim; not introducing new contrast values"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/superpowers/mockups/2026-09-10-prediccion-riego.html"
+        ],
+        "createdAt": "2026-09-10T12:42:13.988Z",
+        "reason": "mockup mirrors the shipped Bloom Watch instrument type scale (10-10.5px Fira Code labels, frontend/src/index.css + StatusChip/OriginTag) for a structure/content review; raising the floor is a Phase E design-system decision already flagged to the user"
       }
     ]
   }
