@@ -114,6 +114,27 @@ class Settings(BaseSettings):
     OPERATIONAL_API_URL: str = ""
     OPERATIONAL_API_KEY: str = ""
 
+    # Open-Meteo needs no key: hourly temperature, humidity, precipitation and
+    # reference ET0. On by default -- it is the live "real-time" climate feed.
+    OPEN_METEO_ENABLED: bool = True
+
+    # Copernicus Data Space (Sentinel-2 NDVI) via OAuth client credentials. With
+    # both blank the CopernicusProvider stays dormant and the factory serves
+    # DemoRemoteProvider (NDVI shown as synthetic, labelled in the UI).
+    COPERNICUS_CLIENT_ID: str = ""
+    COPERNICUS_CLIENT_SECRET: str = ""
+    COPERNICUS_TOKEN_URL: str = (
+        "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/"
+        "protocol/openid-connect/token"
+    )
+
+    # NASA GIBS near-real-time tile layers for the map (visual only, ~3 h latency).
+    GIBS_ENABLED: bool = True
+
+    # Allow scripts/seed_demo.py to write the demo dataset to Supabase even when
+    # DEMO_MODE is false. Off by default so production never gets seeded by accident.
+    SEED_DEMO_TO_SUPABASE: bool = False
+
     @property
     def device_key_set(self) -> set[str]:
         """DEVICE_KEYS parsed into a set of non-empty, trimmed keys."""
