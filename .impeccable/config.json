@@ -119,6 +119,24 @@
         ],
         "createdAt": "2026-09-10T02:33:23.968Z",
         "reason": "rail collapse/expand is the surface's intentional focal transition Jhail asked for; common sidebar pattern, and the real React components will call Leaflet map.invalidateSize() alongside the container transition"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/superpowers/mockups/2026-09-10-prediccion-riego.html"
+        ],
+        "createdAt": "2026-09-10T12:29:04.069Z",
+        "reason": "mockup mirrors the shipped Bloom Watch instrument type scale (10-10.5px Fira Code labels, frontend/src/index.css) for a structure/content review; a raised floor is a Phase E design-system decision, tracked"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/superpowers/mockups/2026-09-10-prediccion-riego.html"
+        ],
+        "createdAt": "2026-09-10T12:29:04.511Z",
+        "reason": "reproduces the shipped --ink-3/--ink-4 greys on glass verbatim; not introducing new contrast values"
       }
     ]
   }
