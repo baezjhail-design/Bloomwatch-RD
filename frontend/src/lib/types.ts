@@ -167,6 +167,70 @@ export interface PrediccionPredio {
   riego_programado: RiegoProgramadoDia[]
 }
 
+// --- Proyección de horizonte · fenología · precisión del modelo (rediseño
+//     "Predicción & riego"). Espejo de backend/app/models/prediccion.py §4.5. ---
+
+export interface PuntoProyeccion {
+  dia: number // 1..N desde hoy
+  fecha: string
+  valor: number
+  minimo: number
+  maximo: number
+  confianza: number // 0..1
+}
+
+export interface HitoProyeccion {
+  nombre: string
+  dia: number
+  fecha: string
+}
+
+export interface ProyeccionZona {
+  zona_codigo: string
+  zona_id: string
+  generado_en: string
+  horizonte_dias: number
+  metrica: 'score_salud'
+  con_recomendacion: PuntoProyeccion[]
+  sin_intervencion: PuntoProyeccion[]
+  diferencia_proyectada: number // con - sin, al día horizonte
+  hitos: HitoProyeccion[]
+}
+
+export interface HitoFenologico {
+  nombre: 'trasplante' | 'floracion' | 'maduracion' | 'cosecha'
+  dia_estimado: number
+  dia_min: number
+  dia_max: number
+  fecha_estimada: string
+  alcanzado: boolean
+}
+
+export interface FenologiaZona {
+  zona_codigo: string
+  generado_en: string
+  cultivo: string
+  base_c: number
+  gdd_acumulado: number
+  gdd_por_dia_reciente: number
+  hitos: HitoFenologico[]
+}
+
+export interface PuntoPrecision {
+  fecha: string
+  predicho: number
+  real: number
+  error_abs: number
+}
+
+export interface PrecisionHistorica {
+  zona_codigo: string
+  generado_en: string
+  horizonte_evaluado_dias: number
+  puntos: PuntoPrecision[]
+  error_promedio_pct: number
+}
+
 export interface SeriePunto {
   fecha: string
   ndvi: number | null
