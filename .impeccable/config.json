@@ -83,6 +83,24 @@
         ],
         "createdAt": "2026-09-10T01:40:54.527Z",
         "reason": "mockup reproduces the shipped design system's --ink-3/--ink-4 greys on glass verbatim for a structure review; not introducing new contrast values"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "docs/superpowers/mockups/2026-09-09-satellite-view.html"
+        ],
+        "createdAt": "2026-09-10T01:42:53.838Z",
+        "reason": "static mockup reproduces the shipped Bloom Watch instrument type scale (10-10.5px Fira Code micro-labels, per frontend/src/index.css + StatusChip/OriginTag) for a structure review; changing it would misrepresent the current app"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/superpowers/mockups/2026-09-09-satellite-view.html"
+        ],
+        "createdAt": "2026-09-10T01:42:54.055Z",
+        "reason": "mockup mirrors the shipped .chip/.zlabel padding verbatim; not a new spacing choice"
       }
     ]
   }
