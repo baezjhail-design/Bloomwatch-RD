@@ -12,6 +12,7 @@ from datetime import datetime
 from typing import Protocol, runtime_checkable
 
 from app.models import EventoOperativo, LecturaRemota, Recomendacion
+from app.models.clima import ClimaResumen
 
 
 @runtime_checkable
@@ -54,4 +55,17 @@ class OperationalDataProvider(Protocol):
         This does NOT execute irrigation or any other field action. It only
         delivers the signal; a human professional decides whether to act on it.
         """
+        ...
+
+
+@runtime_checkable
+class ClimateDataProvider(Protocol):
+    """
+    Hourly weather + reference ET0 for a point. This is the "real-time" half of
+    the hybrid: the satellite gives crop state every few days, this gives
+    temperature, humidity, rain and ET0 refreshed roughly hourly.
+    """
+
+    def get_clima(self, lat: float, lon: float) -> ClimaResumen:
+        """Current hour, the next 24 h, and rain in the next 6 h for (lat, lon)."""
         ...
