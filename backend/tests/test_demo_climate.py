@@ -25,3 +25,14 @@ def test_demo_climate_shapes_and_origin():
     assert r.actual.et0_mm >= 0
     assert r.lluvia_mm_next_6h >= 0
     assert r.origen.fuente == "sintetico"
+
+
+def test_precipitacion_diaria_is_deterministic_and_shaped():
+    a = DemoClimateProvider().get_precipitacion_diaria(19.45, -70.70, 14)
+    b = DemoClimateProvider().get_precipitacion_diaria(19.45, -70.70, 14)
+    assert [p.model_dump() for p in a] == [p.model_dump() for p in b]
+
+    assert len(a) == 14
+    for p in a:
+        assert p.mm_esperados >= 0.0
+        assert 0.0 <= p.probabilidad <= 1.0

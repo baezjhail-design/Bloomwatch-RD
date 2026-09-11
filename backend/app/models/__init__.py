@@ -5,6 +5,7 @@ Purpose: Public surface of the domain model layer. Import domain types from here
 Inputs:  none.
 Outputs: The Pydantic domain models. Layers exchange these models, never loose dicts.
 """
+from app.models.clima import PrecipitacionDia
 from app.models.estado import Alerta, EstadoZona
 from app.models.geografia import Coordenada, Predio, Zona
 from app.models.historial import (
@@ -35,6 +36,19 @@ from app.models.prediccion import (
 )
 from app.models.recomendacion import LEYENDA_SUGERENCIA, Recomendacion
 from app.models.remoto import LecturaRemota
+from app.models.riesgo import (
+    BalanceHidricoDia,
+    MapaSequiaCelda,
+    OcurrenciaIncidente,
+    PlanEjecutadoDia,
+    PuntoSimulacion,
+    ReincidenciaZona,
+    RiesgoDetalleZona,
+    RiesgoPredio,
+    RiesgoPredioKpis,
+    RiesgoZonaRow,
+    SimulacionZona,
+)
 from app.models.scada import (
     PredioKpis,
     ScadaGrid,
@@ -53,6 +67,7 @@ __all__ = [
     "Coordenada",
     "Zona",
     "Predio",
+    "PrecipitacionDia",
     "LecturaRemota",
     "EventoOperativo",
     "MetaOrigen",
@@ -89,4 +104,15 @@ __all__ = [
     "DistribucionEstados",
     "EventoOperativoRow",
     "HistorialPredio",
+    "RiesgoZonaRow",
+    "RiesgoPredioKpis",
+    "RiesgoPredio",
+    "MapaSequiaCelda",
+    "OcurrenciaIncidente",
+    "ReincidenciaZona",
+    "PlanEjecutadoDia",
+    "BalanceHidricoDia",
+    "RiesgoDetalleZona",
+    "PuntoSimulacion",
+    "SimulacionZona",
 ]

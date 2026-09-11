@@ -8,7 +8,7 @@
  *          simulator.
  * Outputs: typed query results.
  */
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 import { apiGet } from '@/lib/api'
 import {
@@ -68,5 +68,9 @@ export function useSimulacion(
         `/api/zonas/${encodeURIComponent(codigo as string)}/simulacion?dosis_l_m2=${dosisLM2}&horizonte=${horizonte}&predio_id=${DEMO_PREDIO_ID}`,
       ),
     enabled: codigo != null,
+    // Keep the last curve on screen while a new dose/horizonte resolves, so
+    // dragging the simulator's slider reads as the curve following it live
+    // instead of flashing to a loading state on every step.
+    placeholderData: keepPreviousData,
   })
 }

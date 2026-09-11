@@ -12,8 +12,9 @@ from datetime import datetime
 
 import httpx
 
-from app.models.clima import ClimaHorario, ClimaResumen
+from app.models.clima import ClimaHorario, ClimaResumen, PrecipitacionDia
 from app.models.origen import origen_clima
+from app.providers.errors import ProviderNotConfigured
 
 _URL = "https://api.open-meteo.com/v1/forecast"
 _HOURLY = (
@@ -67,4 +68,16 @@ class OpenMeteoProvider:
             proximas_24h=serie,
             lluvia_mm_next_6h=round(sum(r.precipitacion_mm for r in serie[:6]), 2),
             origen=origen_clima("Open-Meteo", serie[0].timestamp),
+        )
+
+    def get_precipitacion_diaria(
+        self, lat: float, lon: float, dias: int
+    ) -> list[PrecipitacionDia]:
+        """Not implemented yet: Open-Meteo's daily forecast endpoint would back
+        this (a separate call from the hourly `/forecast` used by get_clima).
+        Real-but-dormant stub, like this provider's other unbuilt paths -- the
+        factory only ever constructs this class outside DEMO_MODE, and callers
+        that need this method fall back to the demo when it is not configured."""
+        raise ProviderNotConfigured(
+            "OpenMeteoProvider.get_precipitacion_diaria no está implementado"
         )

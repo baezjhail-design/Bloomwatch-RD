@@ -14,6 +14,7 @@ import {
   type LucideIcon,
   Satellite,
   Settings,
+  ShieldAlert,
   Sparkles,
 } from 'lucide-react'
 
@@ -80,6 +81,12 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Predicción & riego',
         icon: Activity,
         blurb: 'Proyección de salud a 7–90 días, hitos del cultivo y precisión del modelo',
+      },
+      {
+        path: '/riesgos',
+        label: 'Riesgos',
+        icon: ShieldAlert,
+        blurb: 'Tablero de riesgo por zona, reincidencia y simulador de riego',
       },
     ],
   },

@@ -13,7 +13,7 @@ import random
 from datetime import timedelta
 
 from app.core import clock
-from app.models.clima import ClimaHorario, ClimaResumen
+from app.models.clima import ClimaHorario, ClimaResumen, PrecipitacionDia
 from app.models.origen import origen_sintetico
 
 
@@ -53,3 +53,29 @@ class DemoClimateProvider:
             lluvia_mm_next_6h=round(sum(s.precipitacion_mm for s in serie[:6]), 2),
             origen=origen_sintetico("estimación climática determinista"),
         )
+
+    def get_precipitacion_diaria(
+        self, lat: float, lon: float, dias: int
+    ) -> list[PrecipitacionDia]:
+        hoy = clock.now().date()
+        out: list[PrecipitacionDia] = []
+        for i in range(dias):
+            fecha = hoy + timedelta(days=i)
+            seed = hash((round(lat, 3), round(lon, 3), fecha.isoformat()))
+            rng = random.Random(seed)
+            # Roughly 1 day in 4 carries rain; when it does, the amount is
+            # log-normal-ish (many small showers, occasional heavy one), bounded
+            # to a plausible daily total.
+            llueve = rng.random() < 0.25
+            if llueve:
+                mm = round(min(25.0, max(0.0, rng.lognormvariate(1.1, 0.7))), 1)
+                probabilidad = round(
+                    min(1.0, max(0.0, 0.35 + mm / 30.0 + rng.uniform(-0.05, 0.05))), 2
+                )
+            else:
+                mm = 0.0
+                probabilidad = round(max(0.0, rng.uniform(0.0, 0.15)), 2)
+            out.append(
+                PrecipitacionDia(fecha=fecha, mm_esperados=mm, probabilidad=probabilidad)
+            )
+        return out

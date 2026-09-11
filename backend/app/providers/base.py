@@ -12,7 +12,7 @@ from datetime import datetime
 from typing import Protocol, runtime_checkable
 
 from app.models import EventoOperativo, LecturaRemota, Recomendacion
-from app.models.clima import ClimaResumen
+from app.models.clima import ClimaResumen, PrecipitacionDia
 
 
 @runtime_checkable
@@ -68,4 +68,12 @@ class ClimateDataProvider(Protocol):
 
     def get_clima(self, lat: float, lon: float) -> ClimaResumen:
         """Current hour, the next 24 h, and rain in the next 6 h for (lat, lon)."""
+        ...
+
+    def get_precipitacion_diaria(
+        self, lat: float, lon: float, dias: int
+    ) -> list[PrecipitacionDia]:
+        """Expected rain per day for `dias` days starting today, for (lat, lon).
+        Daily granularity, for horizons the hourly get_clima forecast does not
+        reach (the Riesgos screen's water balance and irrigation simulator)."""
         ...

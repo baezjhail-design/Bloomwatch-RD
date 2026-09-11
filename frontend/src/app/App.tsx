@@ -15,6 +15,7 @@ import { HistoryPage } from '@/features/history/HistoryPage'
 import { CropMapPage } from '@/features/cropmap/CropMapPage'
 import { PredictionPage } from '@/features/prediction/PredictionPage'
 import { RecommendationsPage } from '@/features/recommendations/RecommendationsPage'
+import { RiskPage } from '@/features/riesgo/RiskPage'
 import { ScadaPage } from '@/features/scada/ScadaPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 
@@ -34,6 +35,7 @@ export function App() {
               <Route path="historial" element={<HistoryPage />} />
               <Route path="recomendaciones" element={<RecommendationsPage />} />
               <Route path="prediccion" element={<PredictionPage />} />
+              <Route path="riesgos" element={<RiskPage />} />
               <Route path="automatizacion" element={<AutomationPage />} />
               <Route path="configuracion" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,6 +1,7 @@
 /**
  * Purpose: Data hooks for the AI Recommendations screen — the active list per
- *          predio, the resolved-history list, and the approve / discard
+ *          predio, the resolved-history list, one zone's active recommendation
+ *          (also used by the Riesgos simulator), and the approve / discard
  *          mutations. Approve is the ONLY call that reaches the external system
  *          and it always carries the approving professional's name.
  * Inputs:  predio id; approve takes { recId, aprobadoPor }.
@@ -20,6 +21,20 @@ export function useRecomendaciones(predioId: string = DEMO_PREDIO_ID) {
     queryKey: ['recomendaciones', predioId],
     queryFn: () =>
       apiGet<Recomendacion[]>(`/api/predios/${predioId}/recomendaciones`),
+  })
+}
+
+export function useZonaRecomendacion(
+  codigo: string | null,
+  predioId: string = DEMO_PREDIO_ID,
+) {
+  return useQuery({
+    queryKey: ['recomendacion-zona', predioId, codigo],
+    queryFn: () =>
+      apiGet<Recomendacion>(
+        `/api/zonas/${encodeURIComponent(codigo as string)}/recomendacion?predio_id=${predioId}`,
+      ),
+    enabled: codigo != null,
   })
 }
 
