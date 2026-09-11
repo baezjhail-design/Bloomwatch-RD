@@ -81,12 +81,12 @@ const timelineVariants: Variants = {
 
 const lineVariants: Variants = {
   hidden: { pathLength: 0 },
-  visible: { pathLength: 1, transition: { duration: 0.55, ease: [0.22, 0.61, 0.36, 1] } },
+  visible: { pathLength: 1, transition: { duration: 0.55, ease: [0.22, 0.61, 0.36, 1] as const } },
 }
 
 const dotVariants: Variants = {
   hidden: { opacity: 0, scale: 0.3 },
-  visible: { opacity: 1, scale: 1, transition: { duration: 0.22, ease: [0.22, 0.61, 0.36, 1] } },
+  visible: { opacity: 1, scale: 1, transition: { duration: 0.22, ease: [0.22, 0.61, 0.36, 1] as const } },
 }
 
 function RecurrenceRow({

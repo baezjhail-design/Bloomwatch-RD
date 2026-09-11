@@ -42,7 +42,7 @@ export function DroughtHeatmap({ celdas, selected, onSelect }: DroughtHeatmapPro
             aria-pressed={isSelected}
             title={`${c.zona_codigo} · intensidad de sequía ${num(c.intensidad * 100)}%`}
             whileHover={{ y: -2 }}
-            transition={{ duration: 0.15, ease: [0.22, 0.61, 0.36, 1] }}
+            transition={{ duration: 0.15, ease: [0.22, 0.61, 0.36, 1] as const }}
             animate={{ backgroundColor: bg, borderColor: line }}
             initial={false}
             className={cn(

@@ -64,7 +64,7 @@ export function UnifiedRiskBoard({
             const isSelected = r.zona_codigo === selected
             const color = intensityLine(r.severidad)
             return (
-              <motion.li key={r.zona_codigo} layout transition={{ duration: 0.28, ease: [0.22, 0.61, 0.36, 1] }}>
+              <motion.li key={r.zona_codigo} layout transition={{ duration: 0.28, ease: [0.22, 0.61, 0.36, 1] as const }}>
                 <button
                   type="button"
                   onClick={() => onSelect(r.zona_codigo)}
@@ -94,7 +94,7 @@ export function UnifiedRiskBoard({
                         style={{ background: color }}
                         initial={false}
                         animate={{ width: `${Math.round(r.severidad * 100)}%` }}
-                        transition={{ duration: 0.4, ease: [0.22, 0.61, 0.36, 1] }}
+                        transition={{ duration: 0.4, ease: [0.22, 0.61, 0.36, 1] as const }}
                       />
                     </div>
                   </div>
