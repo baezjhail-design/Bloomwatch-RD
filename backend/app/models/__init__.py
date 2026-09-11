@@ -15,6 +15,7 @@ from app.models.historial import (
     RiegoDia,
     SeriePunto,
 )
+from app.models.monitoreo import DispositivoDetalle, FlotaDispositivos
 from app.models.operativo import EventoOperativo
 from app.models.origen import MetaOrigen
 from app.models.prediccion import (
@@ -115,4 +116,6 @@ __all__ = [
     "RiesgoDetalleZona",
     "PuntoSimulacion",
     "SimulacionZona",
+    "FlotaDispositivos",
+    "DispositivoDetalle",
 ]

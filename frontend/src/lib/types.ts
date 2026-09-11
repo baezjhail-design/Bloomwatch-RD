@@ -533,3 +533,48 @@ export interface PrecipitacionDia {
   mm_esperados: number
   probabilidad: number
 }
+
+// --- Monitoreo de cultivos screen (flota de dispositivos, detalle de
+//     dispositivo). Espejo de backend/app/models/configuracion.py,
+//     backend/app/models/telemetry.py y backend/app/models/remoto.py. ---
+
+export interface LecturaRemota {
+  id: string
+  zona_id: string
+  timestamp: string
+  ndvi: number | null
+  humedad_suelo_pct: number
+  temperatura_c: number
+  fuente: 'satelital' | 'sensor' | 'demo'
+}
+
+export interface LocalThresholds {
+  humedad_suelo_pct_min: number
+  temperatura_c_max: number
+  bateria_pct_low: number
+}
+
+export interface DeviceConfig {
+  sampling_interval_seconds: number
+  low_power_mode: boolean
+  local_thresholds: LocalThresholds
+}
+
+export interface FlotaDispositivos {
+  predio_id: string
+  generado_en: string
+  dispositivos: DispositivoEstado[]
+}
+
+export interface DispositivoDetalle {
+  device_id: string
+  zona_codigo: string
+  nombre: string
+  estado: DispositivoEstado
+  config: DeviceConfig
+  ultima_lectura_sensor: LecturaRemota | null
+  historial: SeriePunto[]
+  contexto_cultivo: ZonaDetalle
+  recomendacion_activa_id: string | null
+  generado_en: string
+}

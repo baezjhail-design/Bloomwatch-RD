@@ -61,7 +61,7 @@ def _signal_quality(rssi: int) -> str:
     return "debil"
 
 
-def _device_model(state, origen: str, now: datetime) -> DispositivoEstado:
+def device_status(state, origen: str, now: datetime) -> DispositivoEstado:
     minutes_since = (now - state.last_seen).total_seconds() / 60.0
     return DispositivoEstado(
         device_id=state.device_id,
@@ -76,14 +76,14 @@ def _device_model(state, origen: str, now: datetime) -> DispositivoEstado:
     )
 
 
-def _devices(now: datetime) -> list[DispositivoEstado]:
+def device_status_list(now: datetime) -> list[DispositivoEstado]:
     reported = {s.device_id: s for s in device_registry.list_states()}
     fleet = {s.device_id: s for s in device_registry.demo_fleet(now)}
     fleet.update(reported)  # a real report wins over the demo stand-in
     reported_ids = set(reported)
     return sorted(
         (
-            _device_model(s, "reportado" if s.device_id in reported_ids else "demo", now)
+            device_status(s, "reportado" if s.device_id in reported_ids else "demo", now)
             for s in fleet.values()
         ),
         key=lambda d: (d.en_linea is False, d.zona_codigo),
@@ -143,7 +143,7 @@ def build_snapshot(settings: Settings) -> ConfiguracionSnapshot:
                 for z in predio.zonas
             ],
         ),
-        dispositivos=_devices(now),
+        dispositivos=device_status_list(now),
         providers=_providers(settings),
     )
 

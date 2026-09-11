@@ -31,6 +31,7 @@ from app.api.health import router as health_router  # noqa: E402
 from app.api.historial import router as historial_router  # noqa: E402
 from app.api.inteligencia import router as inteligencia_router  # noqa: E402
 from app.api.mapa import router as mapa_router  # noqa: E402
+from app.api.monitoreo import router as monitoreo_router  # noqa: E402
 from app.api.providers import router as providers_router  # noqa: E402
 from app.api.render_telemetry import router as render_telemetry_router  # noqa: E402
 from app.api.riesgos import router as riesgos_router  # noqa: E402
@@ -72,6 +73,7 @@ app.include_router(terrenos_router)
 app.include_router(mapa_router)
 app.include_router(access_router)
 app.include_router(riesgos_router)
+app.include_router(monitoreo_router)
 
 # Serve the built React frontend from the same process at "/". Every route that
 # is not an API call and not a real file falls through to index.html, so the

@@ -13,6 +13,7 @@ import { AutomationPage } from '@/features/automation/AutomationPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { HistoryPage } from '@/features/history/HistoryPage'
 import { CropMapPage } from '@/features/cropmap/CropMapPage'
+import { MonitoreoPage } from '@/features/monitoreo/MonitoreoPage'
 import { PredictionPage } from '@/features/prediction/PredictionPage'
 import { RecommendationsPage } from '@/features/recommendations/RecommendationsPage'
 import { RiskPage } from '@/features/riesgo/RiskPage'
@@ -36,6 +37,7 @@ export function App() {
               <Route path="recomendaciones" element={<RecommendationsPage />} />
               <Route path="prediccion" element={<PredictionPage />} />
               <Route path="riesgos" element={<RiskPage />} />
+              <Route path="monitoreo" element={<MonitoreoPage />} />
               <Route path="automatizacion" element={<AutomationPage />} />
               <Route path="configuracion" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
