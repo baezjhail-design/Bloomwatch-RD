@@ -404,3 +404,37 @@ PredictionPage
 - **Costo de 3 fetches por cambio de zona**: aceptable (TanStack Query cachea por
   `queryKey`); si molesta, se puede unificar en un endpoint `/prediccion-full`
   más adelante (no en este pase).
+
+## 11. Verificación (recorrido de cierre)
+
+Rama `feat/prediccion-riego-redesign`. Estado al cierre de este pase:
+
+- **Backend**: `.venv/Scripts/pytest` → **157 passed**. La suite de regresión
+  (`test_analysis`, `test_inteligencia`, `test_ml_seam`, `test_configuracion`,
+  `test_automatizacion`) pasa sin cambios en sus asserts → el refactor de
+  `forecast_score` a wrapper no movió ningún número.
+- **Frontend**: `npx tsc --noEmit` → 0. `npx oxlint src` → 0. `npm run build`
+  (`tsc -b && vite build`) → OK; `frontend/dist` regenerado, `.build-stamp`
+  reescrito.
+- **Extremo a extremo**: `uvicorn app.main:app` sirviendo el `dist` compilado en
+  `:8000`; `/prediccion` renderiza las 7 tarjetas contra datos reales del demo
+  (capturas en `docs/screenshots/prediccion-{desktop,mobile}.png`).
+
+### Criterios de aceptación
+
+| # | Criterio | Verificado |
+|---|---|---|
+| 1 | Selector de horizonte que re-dibuja la proyección con transición | ✅ `HorizonControl` + `key={horizonte}` remonta el `<Line>` del hero con animación; el fetch cambia por `queryKey`. |
+| 2 | Hero con ambas curvas y diferencia numérica destacada | ✅ curva sólida + punteada, área intermedia sombreada, readout `+9.8 pts` con count-up. |
+| 3 | Timeline fenológico + precisión histórica | ✅ `PhenologyTimelineCard` ("Hoy" con pulso, rangos por hito) + `ModelPrecisionCard` (predicho-vs-real + `27% error medio`). |
+| 4 | Anomalías y factores en una sola tarjeta | ✅ `AnomalyExplainerCard`: "qué" (estado + lecturas + factores) sobre "por qué" (pesos). |
+| 5 | Bento intencional, ninguna tarjeta igual | ✅ grid 12-col: hero full-width, luego pares 4/8, 7/5, 5/7. |
+| 6 | Toda transición animada, nada instantáneo | ✅ stagger de entrada, dibujo progresivo de curvas, count-up, pulso "Hoy", tooltip fade-in 160 ms; todo bajo `useReducedMotion()`. |
+
+### Pendiente fuera de este pase
+
+- Push a GitHub (requiere OK explícito de Jhail).
+- `/api/cultivos/{cultivo}/perfil` si se quiere que los pesos de la tarjeta de
+  anomalía sean dinámicos por cultivo (hoy son constante espejo de `tabaco`).
+- Fecha de trasplante real por zona cuando la DB la lleve (hoy anclada a
+  `_TRASPLANTE_HACE_DIAS = 46` en demo).

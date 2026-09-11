@@ -96,7 +96,7 @@ def test_proyeccion_is_deterministic_and_stays_legible(client):
     for p in body["sin_intervencion"]:
         assert 0.0 <= p["confianza"] <= 1.0
         assert p["minimo"] <= p["valor"] <= p["maximo"]
-        assert (p["maximo"] - p["minimo"]) / 2.0 <= 38.0 + 1e-6  # capped, still a band
+        assert (p["maximo"] - p["minimo"]) / 2.0 <= 26.0 + 1e-6  # capped, still a band
 
 
 def test_proyeccion_band_widens_with_distance(client):
@@ -151,6 +151,19 @@ def test_precision_historica_shape_and_metric(client):
     for p in body["puntos"]:
         assert p["error_abs"] == pytest.approx(abs(p["predicho"] - p["real"]), abs=0.1)
         assert p["error_abs"] >= 0.0
+
+
+def test_confianza_proyeccion_covers_every_zone(client):
+    r = client.get("/api/predios/demo-predio/confianza-proyeccion")
+    assert r.status_code == 200
+    rows = r.json()
+    assert len(rows) == 24
+    for row in rows:
+        assert 0.0 <= row["confianza"] <= 1.0
+    assert r.json() == client.get(
+        "/api/predios/demo-predio/confianza-proyeccion"
+    ).json()  # deterministic
+    assert client.get("/api/predios/ghost/confianza-proyeccion").status_code == 404
 
 
 def test_new_prediction_routes_404_unknown_predio_and_zone(client):
