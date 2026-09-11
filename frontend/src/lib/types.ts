@@ -437,3 +437,99 @@ export function codigoFromZonaId(zonaId: string): string {
   const tail = zonaId.split('-').pop() ?? zonaId
   return tail.toUpperCase()
 }
+
+// --- Riesgos screen (tablero de riesgo, mapa de sequía, reincidencia,
+//     simulador). Espejo de backend/app/models/riesgo.py §3.3. ---
+
+export type Horizonte = '24h' | '7d' | '30d'
+
+export interface RiesgoZonaRow {
+  zona_codigo: string
+  deficit_hidrico_mm: number
+  deficit_pct: number // 0..1
+  desvio_plan_ejecutado_pct: number // negativo = sub-ejecución
+  prioridad: number
+  severidad: number // 0..1
+  estado_actual: Estado
+}
+
+export interface RiesgoPredioKpis {
+  litros_en_riesgo: number
+  zonas_riesgo_alto: number
+  deficit_total_mm: number
+}
+
+export interface RiesgoPredio {
+  predio_id: string
+  generado_en: string
+  horizonte: Horizonte
+  zonas: RiesgoZonaRow[]
+  kpis: RiesgoPredioKpis
+}
+
+export interface MapaSequiaCelda {
+  zona_codigo: string
+  fila: number
+  columna: number
+  intensidad: number // 0..1
+}
+
+export interface ReincidenciaZona {
+  zona_codigo: string
+  tipo: 'sub_riego' | 'sobre_riego' | 'estres_termico'
+  ocurrencias: string[]
+  conteo: number // >= 2
+  tendencia: 'acelera' | 'estable' | 'espacia'
+  clasificacion: 'hardware' | 'agronomico'
+  recomendacion_id: string | null
+}
+
+export interface PlanEjecutadoDia {
+  fecha: string
+  recomendada_l_m2: number
+  ejecutada_l_m2: number
+}
+
+export interface BalanceHidricoDia {
+  fecha: string
+  demanda_mm: number
+  aporte_mm: number
+  deficit_acum_mm: number
+}
+
+export interface RiesgoDetalleZona {
+  zona_codigo: string
+  generado_en: string
+  horizonte: Horizonte
+  plan_vs_ejecutado: PlanEjecutadoDia[]
+  balance_hidrico: BalanceHidricoDia[]
+  reincidencia: ReincidenciaZona | null
+}
+
+export interface PuntoSimulacion {
+  dia: number
+  fecha: string
+  humedad_pct: number
+  minimo: number
+  maximo: number
+}
+
+export interface SimulacionZona {
+  zona_codigo: string
+  generado_en: string
+  dosis_l_m2: number
+  horizonte: '7d' | '30d'
+  puntos: PuntoSimulacion[]
+  lluvia_mm_horizonte: number
+  desperdicio: boolean
+  mensaje: string
+  dosis_sugerida: number
+}
+
+/** Server-side compositing input (models/clima.py); included for completeness
+ *  per spec §3.3 — not fetched directly by any Riesgos hook. */
+export interface PrecipitacionDia {
+  fecha: string
+  mm_esperados: number
+  probabilidad: number
+}

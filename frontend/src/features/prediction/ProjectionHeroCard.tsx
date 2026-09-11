@@ -19,7 +19,7 @@ import { num, signed } from '@/lib/format'
 import type { HitoProyeccion } from '@/lib/types'
 
 import { progressiveLineAnimation } from './chartMotion'
-import { useCountUp } from './useCountUp'
+import { useCountUp } from '@/hooks/useCountUp'
 import { useProyeccionZona } from '@/hooks/usePrediccion'
 
 const HITO_LABEL: Record<string, string> = {

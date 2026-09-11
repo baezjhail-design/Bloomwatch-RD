@@ -16,7 +16,7 @@ import { baseOptions, baseScale } from '@/lib/chartSetup'
 import { dateShort, num } from '@/lib/format'
 
 import { progressiveLineAnimation } from './chartMotion'
-import { useCountUp } from './useCountUp'
+import { useCountUp } from '@/hooks/useCountUp'
 import { usePrecisionHistorica } from '@/hooks/usePrediccion'
 
 interface ModelPrecisionCardProps {

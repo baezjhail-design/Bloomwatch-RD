@@ -1,9 +1,10 @@
 /**
  * Purpose: Animate a number from 0 up to a target once on mount, over ~700 ms
- *          with the app's easing token, for the oversized stat readouts on the
- *          Prediction screen (projected difference, yield proxy, model error).
- *          Honours prefers-reduced-motion by snapping straight to the final
- *          value with no animation.
+ *          with the app's easing token, for oversized stat readouts (the
+ *          Prediction screen's projected difference / yield proxy / model
+ *          error; the Riesgos screen's KPI header). Honours
+ *          prefers-reduced-motion by snapping straight to the final value with
+ *          no animation.
  * Inputs:  the target number; optional { durationMs, decimals }.
  * Outputs: the current animated number, re-rendered each frame until settled.
  */
