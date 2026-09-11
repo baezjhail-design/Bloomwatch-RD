@@ -17,6 +17,7 @@ import { Panel } from '@/components/ui/Panel'
 import { QueryState } from '@/components/ui/QueryState'
 import { cn } from '@/lib/cn'
 import { num, signed } from '@/lib/format'
+import { intensityLine } from '@/lib/intensity'
 import type { Horizonte, RiesgoZonaRow } from '@/lib/types'
 import { useMapaSequia } from '@/hooks/useRiesgo'
 
@@ -26,12 +27,6 @@ const ESTADO_DOT: Record<RiesgoZonaRow['estado_actual'], string> = {
   optimo: '#1c7a43',
   atencion: '#a35c07',
   critico: '#b02a1f',
-}
-
-function severityColor(s: number): string {
-  if (s >= 0.6) return '#b02a1f'
-  if (s >= 0.3) return '#a35c07'
-  return '#1c7a43'
 }
 
 interface UnifiedRiskBoardProps {
@@ -64,10 +59,10 @@ export function UnifiedRiskBoard({
       }
     >
       <QueryState isLoading={isLoading} error={error} isEmpty={rows.length === 0}>
-        <ul className="flex flex-col">
+        <ul className="flex max-h-[520px] flex-col overflow-y-auto">
           {rows.map((r) => {
             const isSelected = r.zona_codigo === selected
-            const color = severityColor(r.severidad)
+            const color = intensityLine(r.severidad)
             return (
               <motion.li key={r.zona_codigo} layout transition={{ duration: 0.28, ease: [0.22, 0.61, 0.36, 1] }}>
                 <button

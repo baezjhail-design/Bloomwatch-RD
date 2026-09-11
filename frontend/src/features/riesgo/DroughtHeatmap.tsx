@@ -12,40 +12,13 @@ import { motion } from 'framer-motion'
 
 import { cn } from '@/lib/cn'
 import { num } from '@/lib/format'
+import { intensityLine, intensityTint } from '@/lib/intensity'
 import type { MapaSequiaCelda } from '@/lib/types'
 
 interface DroughtHeatmapProps {
   celdas: MapaSequiaCelda[]
   selected: string | null
   onSelect: (codigo: string) => void
-}
-
-// Three-stop continuous ramp over the app's own status hues (ok -> warn ->
-// crit), so "how dry" reads as intensity, never as an optimo/atencion/critico
-// verdict — that vocabulary stays exclusive to ESTADO_META / the SCADA grid.
-const STOPS: readonly [number, number, number][] = [
-  [227, 241, 232], // ok-tint  #e3f1e8
-  [248, 235, 214], // warn-tint #f8ebd6
-  [248, 225, 222], // crit-tint #f8e1de
-]
-const LINE_STOPS: readonly [number, number, number][] = [
-  [28, 122, 67], // ok
-  [163, 92, 7], // warn
-  [176, 42, 31], // crit
-]
-
-function lerp(a: number, b: number, t: number): number {
-  return Math.round(a + (b - a) * t)
-}
-
-function rampColor(stops: readonly [number, number, number][], t: number): string {
-  const clamped = Math.max(0, Math.min(1, t))
-  const segment = clamped * (stops.length - 1)
-  const i = Math.min(stops.length - 2, Math.floor(segment))
-  const localT = segment - i
-  const [r1, g1, b1] = stops[i]
-  const [r2, g2, b2] = stops[i + 1]
-  return `rgb(${lerp(r1, r2, localT)}, ${lerp(g1, g2, localT)}, ${lerp(b1, b2, localT)})`
 }
 
 export function DroughtHeatmap({ celdas, selected, onSelect }: DroughtHeatmapProps) {
@@ -59,8 +32,8 @@ export function DroughtHeatmap({ celdas, selected, onSelect }: DroughtHeatmapPro
     >
       {ordered.map((c) => {
         const isSelected = c.zona_codigo === selected
-        const bg = rampColor(STOPS, c.intensidad)
-        const line = rampColor(LINE_STOPS, c.intensidad)
+        const bg = intensityTint(c.intensidad)
+        const line = intensityLine(c.intensidad)
         return (
           <motion.button
             key={c.zona_codigo}
